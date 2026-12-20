@@ -65,7 +65,7 @@ export function HeroSection({
         <div className="bg-[#DC2626] text-white">
           <div className="mx-auto flex min-h-[36px] max-w-6xl items-center justify-between gap-4 px-4 py-1.5 sm:px-6 lg:px-8">
             <p className="text-xs font-medium tracking-wide truncate">
-              Happy New Year 2027 · Free shipping on prepaid orders above ₹999 · No COD
+              Happy New Year 2027 · Free shipping on prepaid orders above ₹999
             </p>
             <button
               type="button"
@@ -91,7 +91,7 @@ export function HeroSection({
             </h1>
 
             <p className="mt-4 max-w-xl text-base sm:text-[17px] leading-relaxed text-[#52525B]">
-              Licensed print editions, graphic specials, and collector box sets in English, Hindi, and Bengali. Prepaid WhatsApp ordering only (no COD).
+              Licensed print editions, graphic specials, and collector box sets in English, Hindi, and Bengali. Prepaid WhatsApp ordering only.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
@@ -195,7 +195,7 @@ export function HeroSection({
               <MessageCircle className="h-4 w-4 text-[#15803D]" aria-hidden="true" />
               <span>Prepaid WhatsApp</span>
             </p>
-            <p className="text-xs text-[#52525B]">UPI &amp; Bank Transfer (No COD)</p>
+            <p className="text-xs text-[#52525B]">UPI &amp; Bank Transfer</p>
           </div>
           <div className="flex items-center justify-between gap-2">
             <div>

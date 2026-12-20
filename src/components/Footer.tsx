@@ -50,7 +50,7 @@ export function Footer({ storeWhatsApp, onNavigate }: FooterProps) {
                 Confirm &amp; Track Delivery
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[#52525B]">
-                Confirm prepaid UPI or bank transfer details directly on chat (no COD). Every order ships safely in rigid comic mailers.
+                Confirm prepaid UPI or bank transfer details directly on chat. Every order ships safely in rigid comic mailers.
               </p>
             </div>
           </div>

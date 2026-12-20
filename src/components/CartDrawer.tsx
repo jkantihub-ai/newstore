@@ -258,7 +258,7 @@ export function CartDrawer({
 
                 <div>
                   <span className="block text-xs text-[#52525B] mb-1.5">
-                    Preferred Prepaid Payment (No COD)
+                    Preferred Prepaid Payment
                   </span>
                   <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-[#F4F4F5] p-1">
                     {(['UPI', 'Bank Transfer'] as const).map((method) => {
