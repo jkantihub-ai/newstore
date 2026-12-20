@@ -1,17 +1,14 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, MessageCircle, RefreshCw, X } from 'lucide-react';
-import { CatalogueSourceType, ComicItem } from '../types';
+import { ArrowRight, MessageCircle, X } from 'lucide-react';
+import { ComicItem } from '../types';
 import { formatINR } from '../utils/whatsapp';
 import { ComicCover } from './ComicCover';
 
 interface HeroSectionProps {
   spotlightComics: ComicItem[];
-  source: CatalogueSourceType;
-  loading: boolean;
   onSelectComic: (comic: ComicItem) => void;
   onBrowseCatalogue: () => void;
   onExploreWorlds: () => void;
-  onSyncLive: () => void;
 }
 
 interface CountdownParts {
@@ -41,12 +38,9 @@ function pad2(n: number): string {
 
 export function HeroSection({
   spotlightComics,
-  source,
-  loading,
   onSelectComic,
   onBrowseCatalogue,
   onExploreWorlds,
-  onSyncLive,
 }: HeroSectionProps) {
   const [first, second, third] = spotlightComics;
   const [countdown, setCountdown] = useState<CountdownParts>(() => getCountdownTo2027());
@@ -83,7 +77,7 @@ export function HeroSection({
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-6">
             <p className="text-xs font-semibold tracking-wide text-[#DC2626]">
-              New Year 2027 Edition · store.lyfexdigital.com
+              New Year 2027 Edition · Official Flagship Store
             </p>
 
             <h1 className="mt-3 font-display text-[clamp(2.4rem,5vw,4rem)] font-extrabold leading-[1.03] tracking-tight text-[#111827]">
@@ -197,22 +191,9 @@ export function HeroSection({
             </p>
             <p className="text-xs text-[#52525B]">UPI &amp; Bank Transfer</p>
           </div>
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="font-display text-lg font-bold text-[#111827]">
-                {source === 'live' ? 'Live Feed' : source === 'imported' ? 'Imported Feed' : 'Synced Snapshot'}
-              </p>
-              <p className="text-xs text-[#52525B]">store.lyfexdigital.com</p>
-            </div>
-            <button
-              type="button"
-              onClick={onSyncLive}
-              disabled={loading}
-              aria-label="Sync catalogue from store.lyfexdigital.com"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-[#111827] transition-colors hover:border-[#DC2626] hover:text-[#DC2626] disabled:opacity-50 cursor-pointer"
-            >
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            </button>
+          <div>
+            <p className="font-display text-lg font-bold text-[#111827]">Pan-India Shipping</p>
+            <p className="text-xs text-[#52525B]">Free on orders above ₹999</p>
           </div>
         </div>
       </div>

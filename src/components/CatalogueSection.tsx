@@ -1,28 +1,25 @@
 import { useMemo, useState } from 'react';
-import { Check, Info, Plus, RefreshCw, Search, Upload, X } from 'lucide-react';
+import { Check, LayoutGrid, List, Plus, Search, X } from 'lucide-react';
 import {
-  CatalogueSourceType,
   ComicItem,
   EditionFormat,
   FranchiseId,
   LanguageOption,
 } from '../types';
-import { formatINR, parseImportedCatalogueJson } from '../utils/whatsapp';
+import { formatINR } from '../utils/whatsapp';
 import { ComicCover } from './ComicCover';
 
 interface CatalogueSectionProps {
   comics: ComicItem[];
   loading: boolean;
-  source: CatalogueSourceType;
-  notice: string | null;
-  lastSyncedAt: string | null;
-  onSyncLive: () => void;
-  onImportCatalogue: (items: ComicItem[]) => void;
   onSelectComic: (comic: ComicItem) => void;
   onQuickAdd: (comic: ComicItem, language: LanguageOption) => void;
   activeFormatPreset: EditionFormat | 'All';
   onFormatChange: (format: EditionFormat | 'All') => void;
 }
+
+type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'title-asc';
+type ViewMode = 'grid' | 'list';
 
 const FRANCHISE_FILTERS: Array<{ id: FranchiseId | 'all'; label: string }> = [
   { id: 'all', label: 'All Titles' },
@@ -31,7 +28,7 @@ const FRANCHISE_FILTERS: Array<{ id: FranchiseId | 'all'; label: string }> = [
   { id: 'popeye', label: 'Popeye' },
 ];
 
-const FORMAT_FILTERS: Array<EditionFormat | 'All'> = [
+const ALL_FORMATS: Array<EditionFormat | 'All'> = [
   'All',
   'Single Issue',
   'Special Graphic Novel',
@@ -40,15 +37,11 @@ const FORMAT_FILTERS: Array<EditionFormat | 'All'> = [
 ];
 
 const LANGUAGE_FILTERS: Array<LanguageOption | 'All'> = ['All', 'English', 'Hindi', 'Bengali'];
+const PAGE_SIZE = 24;
 
 export function CatalogueSection({
   comics,
   loading,
-  source,
-  notice,
-  lastSyncedAt,
-  onSyncLive,
-  onImportCatalogue,
   onSelectComic,
   onQuickAdd,
   activeFormatPreset,
@@ -57,25 +50,99 @@ export function CatalogueSection({
   const [franchise, setFranchise] = useState<FranchiseId | 'all'>('all');
   const [language, setLanguage] = useState<LanguageOption | 'All'>('All');
   const [query, setQuery] = useState('');
+  const [sortBy, setSortBy] = useState<SortOption>('featured');
+  const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
-  const [showImport, setShowImport] = useState(false);
-  const [importText, setImportText] = useState('');
-  const [importError, setImportError] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
+
+  // Live counts for franchise tabs
+  const franchiseCounts = useMemo(() => {
+    const counts: Record<FranchiseId | 'all', number> = {
+      all: comics.length,
+      phantom: 0,
+      mandrake: 0,
+      popeye: 0,
+    };
+    for (const item of comics) {
+      counts[item.franchise] += 1;
+    }
+    return counts;
+  }, [comics]);
+
+  // Live counts for language pills scoped to selected franchise + format
+  const languageCounts = useMemo(() => {
+    const scoped = comics.filter((item) => {
+      if (franchise !== 'all' && item.franchise !== franchise) return false;
+      if (activeFormatPreset !== 'All' && item.format !== activeFormatPreset) return false;
+      return true;
+    });
+    const counts: Record<LanguageOption | 'All', number> = {
+      All: scoped.length,
+      English: 0,
+      Hindi: 0,
+      Bengali: 0,
+    };
+    for (const item of scoped) {
+      for (const lang of item.languages) {
+        counts[lang] += 1;
+      }
+    }
+    return counts;
+  }, [comics, franchise, activeFormatPreset]);
+
+  // Only show format filters that actually have items in the catalogue
+  const availableFormats = useMemo(() => {
+    const present = new Set<EditionFormat>(comics.map((c) => c.format));
+    return ALL_FORMATS.filter((fmt) => fmt === 'All' || present.has(fmt));
+  }, [comics]);
 
   const filteredComics = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return comics.filter((item) => {
+    const list = comics.filter((item) => {
       if (franchise !== 'all' && item.franchise !== franchise) return false;
       if (activeFormatPreset !== 'All' && item.format !== activeFormatPreset) return false;
       if (language !== 'All' && !item.languages.includes(language)) return false;
       if (q) {
         const haystack =
-          `${item.title} ${item.subtitle} ${item.franchiseLabel} ${item.sku} ${item.languages.join(' ')}`.toLowerCase();
+          `${item.title} ${item.subtitle} ${item.franchiseLabel} ${item.sku} ${item.isbn ?? ''} ${item.highlightTag ?? ''} ${item.languages.join(' ')}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return true;
     });
-  }, [comics, franchise, activeFormatPreset, language, query]);
+
+    if (sortBy === 'price-asc') {
+      return [...list].sort((a, b) => a.price - b.price || a.title.localeCompare(b.title));
+    }
+    if (sortBy === 'price-desc') {
+      return [...list].sort((a, b) => b.price - a.price || a.title.localeCompare(b.title));
+    }
+    if (sortBy === 'title-asc') {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    // Featured order: illustrated covers first, then featured/tagged, keeping natural catalogue order
+    return [...list].sort((a, b) => {
+      const aScore = (a.coverImage ? 4 : 0) + (a.featured ? 2 : 0) + (a.highlightTag ? 1 : 0);
+      const bScore = (b.coverImage ? 4 : 0) + (b.featured ? 2 : 0) + (b.highlightTag ? 1 : 0);
+      return bScore - aScore;
+    });
+  }, [comics, franchise, activeFormatPreset, language, query, sortBy]);
+
+  const displayedComics = useMemo(
+    () => filteredComics.slice(0, visibleCount),
+    [filteredComics, visibleCount]
+  );
+  const remainingCount = Math.max(0, filteredComics.length - displayedComics.length);
+
+  const resetPagination = () => setVisibleCount(PAGE_SIZE);
+
+  const handleResetAll = () => {
+    setFranchise('all');
+    onFormatChange('All');
+    setLanguage('All');
+    setQuery('');
+    setSortBy('featured');
+    resetPagination();
+  };
 
   const handleAdd = (comic: ComicItem) => {
     const chosenLanguage =
@@ -87,151 +154,37 @@ export function CatalogueSection({
     }, 1200);
   };
 
-  const handleImportSubmit = () => {
-    const { items, error } = parseImportedCatalogueJson(importText);
-    if (error) {
-      setImportError(error);
-      return;
-    }
-    setImportError(null);
-    onImportCatalogue(items);
-    setImportText('');
-    setShowImport(false);
-  };
-
-  const handleFileUpload = (file: File | undefined) => {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const content = typeof reader.result === 'string' ? reader.result : '';
-      setImportText(content);
-      setImportError(null);
-    };
-    reader.readAsText(file);
-  };
-
   const hasActiveFilters =
     franchise !== 'all' ||
     activeFormatPreset !== 'All' ||
     language !== 'All' ||
     query.trim().length > 0;
 
-  const formattedSyncTime = lastSyncedAt
-    ? new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : null;
-
   return (
     <section id="catalogue" className="border-b border-[#E4E4E7] bg-white py-12 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold tracking-wide text-[#DC2626]">
-              {source === 'live'
-                ? 'Live Synced from store.lyfexdigital.com'
-                : source === 'imported'
-                  ? 'Custom Imported Catalogue JSON'
-                  : 'Catalogue Sync · store.lyfexdigital.com'}
-              {formattedSyncTime ? ` · Updated ${formattedSyncTime}` : ''}
+              Licensed Print Editions
             </p>
             <h2 className="mt-1.5 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">
               Official Comic Catalogue
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onSyncLive}
-              disabled={loading}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] transition-colors hover:border-[#111827] disabled:opacity-50 cursor-pointer whitespace-nowrap"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-              <span>{loading ? 'Syncing...' : 'Sync Live'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowImport((prev) => !prev)}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] transition-colors hover:border-[#DC2626] hover:text-[#DC2626] cursor-pointer whitespace-nowrap"
-            >
-              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Import JSON</span>
-            </button>
-          </div>
+          <p className="text-xs font-medium text-[#52525B] tabular-nums">
+            Showing {displayedComics.length} of {filteredComics.length} editions
+          </p>
         </div>
 
-        {notice && !loading && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-4 py-3 text-xs leading-relaxed text-[#52525B]">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" aria-hidden="true" />
-            <span>{notice}</span>
-          </div>
-        )}
-
-        {showImport && (
-          <div className="mt-5 rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] p-4 sm:p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h3 className="text-sm font-semibold text-[#111827]">
-                  Import Catalogue JSON
-                </h3>
-                <p className="mt-1 text-xs text-[#52525B]">
-                  Paste or upload a Shopify, Catalogue Pro, or custom JSON product array to replace the displayed storefront items immediately.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowImport(false)}
-                aria-label="Close import panel"
-                className="p-1 text-[#52525B] hover:text-[#111827] cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <textarea
-              rows={4}
-              value={importText}
-              onChange={(e) => {
-                setImportText(e.target.value);
-                setImportError(null);
-              }}
-              placeholder='[{"title": "The Phantom #35", "price": 299, "mrp": 299, "languages": ["English", "Hindi"]}]'
-              className="mt-3 w-full rounded-lg border border-[#D4D4D8] bg-white p-3 font-mono text-xs text-[#111827] placeholder:text-[#71717A] focus:border-[#111827] focus:outline-none"
-            />
-
-            {importError && (
-              <p className="mt-2 text-xs font-medium text-[#DC2626]">{importError}</p>
-            )}
-
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <label className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-white px-3.5 text-xs font-semibold text-[#111827] hover:border-[#111827] cursor-pointer">
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Choose .json File</span>
-                <input
-                  type="file"
-                  accept="application/json,.json"
-                  onChange={(e) => handleFileUpload(e.target.files?.[0])}
-                  className="hidden"
-                />
-              </label>
-
-              <button
-                type="button"
-                onClick={handleImportSubmit}
-                className="inline-flex min-h-[38px] items-center rounded-lg bg-[#111827] px-4 text-xs font-semibold text-white hover:bg-[#DC2626] cursor-pointer"
-              >
-                Load Products
-              </button>
-            </div>
-          </div>
-        )}
-
-        <div className="mt-7 flex flex-col gap-4 border-y border-[#E4E4E7] py-4">
+        {/* Search + Character Tabs */}
+        <div className="mt-6 space-y-4 border-y border-[#E4E4E7] py-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div
               role="group"
               aria-label="Filter by character"
-              className="flex flex-wrap items-center gap-1 rounded-lg bg-[#F4F4F5] p-1"
+              className="flex items-center gap-1 overflow-x-auto rounded-lg bg-[#F4F4F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {FRANCHISE_FILTERS.map((f) => {
                 const isActive = franchise === f.id;
@@ -239,14 +192,24 @@ export function CatalogueSection({
                   <button
                     key={f.id}
                     type="button"
-                    onClick={() => setFranchise(f.id)}
-                    className={`min-h-[38px] rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    onClick={() => {
+                      setFranchise(f.id);
+                      resetPagination();
+                    }}
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-[#111827] text-white shadow-sm'
                         : 'text-[#52525B] hover:text-[#111827]'
                     }`}
                   >
-                    {f.label}
+                    <span>{f.label}</span>
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        isActive ? 'text-white/75' : 'text-[#71717A]'
+                      }`}
+                    >
+                      {franchiseCounts[f.id]}
+                    </span>
                   </button>
                 );
               })}
@@ -260,15 +223,21 @@ export function CatalogueSection({
               <input
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search title, issue, SKU..."
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  resetPagination();
+                }}
+                placeholder="Search title, issue, ISBN..."
                 aria-label="Search comics"
                 className="min-h-[42px] w-full rounded-lg border border-[#D4D4D8] bg-white pl-9 pr-9 text-sm text-[#111827] placeholder:text-[#71717A] focus:border-[#111827] focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
-                  onClick={() => setQuery('')}
+                  onClick={() => {
+                    setQuery('');
+                    resetPagination();
+                  }}
                   aria-label="Clear search"
                   className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#52525B] hover:text-[#111827] cursor-pointer"
                 >
@@ -278,65 +247,137 @@ export function CatalogueSection({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              {FORMAT_FILTERS.map((fmt) => {
-                const isActive = activeFormatPreset === fmt;
-                return (
-                  <button
-                    key={fmt}
-                    type="button"
-                    onClick={() => onFormatChange(fmt)}
-                    className={`min-h-[34px] border-b-2 px-1.5 py-1 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                      isActive
-                        ? 'border-[#DC2626] text-[#111827]'
-                        : 'border-transparent text-[#52525B] hover:text-[#111827]'
-                    }`}
-                  >
-                    {fmt === 'All' ? 'All Formats' : fmt}
-                  </button>
-                );
-              })}
+          {/* Language Pills + Format Tabs + Sort & View Toggle */}
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+              <div
+                role="group"
+                aria-label="Filter by language"
+                className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {LANGUAGE_FILTERS.map((lang) => {
+                  const isActive = language === lang;
+                  return (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => {
+                        setLanguage(lang);
+                        resetPagination();
+                      }}
+                      className={`inline-flex min-h-[34px] items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                        isActive
+                          ? 'border-[#DC2626] bg-[#DC2626] text-white'
+                          : 'border-[#E4E4E7] bg-white text-[#52525B] hover:border-[#111827] hover:text-[#111827]'
+                      }`}
+                    >
+                      <span>{lang === 'All' ? 'All Languages' : lang}</span>
+                      <span
+                        className={`font-mono text-[10px] tabular-nums ${
+                          isActive ? 'text-white/80' : 'text-[#71717A]'
+                        }`}
+                      >
+                        {languageCounts[lang]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="group"
+                aria-label="Filter by format"
+                className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {availableFormats.map((fmt) => {
+                  const isActive = activeFormatPreset === fmt;
+                  return (
+                    <button
+                      key={fmt}
+                      type="button"
+                      onClick={() => {
+                        onFormatChange(fmt);
+                        resetPagination();
+                      }}
+                      className={`min-h-[32px] border-b-2 px-1 py-1 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                        isActive
+                          ? 'border-[#111827] text-[#111827]'
+                          : 'border-transparent text-[#52525B] hover:text-[#111827]'
+                      }`}
+                    >
+                      {fmt === 'All' ? 'All Formats' : fmt}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              <span className="hidden sm:inline text-xs text-[#52525B] tabular-nums">
-                {filteredComics.length} of {comics.length} shown
-              </span>
-              <select
-                aria-label="Filter by language"
-                value={language}
-                onChange={(e) => setLanguage(e.target.value as LanguageOption | 'All')}
-                className="min-h-[36px] rounded-md border border-[#D4D4D8] bg-white px-2.5 py-1 text-xs font-semibold text-[#111827] focus:border-[#111827] focus:outline-none cursor-pointer"
-              >
-                {LANGUAGE_FILTERS.map((lang) => (
-                  <option key={lang} value={lang}>
-                    {lang === 'All' ? 'All Languages' : lang}
-                  </option>
-                ))}
-              </select>
-
+            <div className="flex items-center justify-between gap-2 md:justify-end">
               {hasActiveFilters && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setFranchise('all');
-                    onFormatChange('All');
-                    setLanguage('All');
-                    setQuery('');
-                  }}
-                  className="text-xs font-semibold text-[#DC2626] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
+                  onClick={handleResetAll}
+                  className="text-xs font-semibold text-[#DC2626] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer mr-1"
                 >
-                  Reset
+                  Clear filters
                 </button>
               )}
+
+              <select
+                aria-label="Sort comics"
+                value={sortBy}
+                onChange={(e) => {
+                  setSortBy(e.target.value as SortOption);
+                  resetPagination();
+                }}
+                className="min-h-[36px] rounded-lg border border-[#D4D4D8] bg-white px-2.5 py-1 text-xs font-semibold text-[#111827] focus:border-[#111827] focus:outline-none cursor-pointer"
+              >
+                <option value="featured">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="title-asc">Title: A–Z</option>
+              </select>
+
+              <div
+                role="group"
+                aria-label="Catalogue view mode"
+                className="inline-flex items-center rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-0.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  aria-label="List view"
+                  aria-pressed={viewMode === 'list'}
+                  className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors cursor-pointer ${
+                    viewMode === 'list'
+                      ? 'bg-white text-[#111827] shadow-sm'
+                      : 'text-[#52525B] hover:text-[#111827]'
+                  }`}
+                >
+                  <List className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  aria-label="Grid view"
+                  aria-pressed={viewMode === 'grid'}
+                  className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors cursor-pointer ${
+                    viewMode === 'grid'
+                      ? 'bg-white text-[#111827] shadow-sm'
+                      : 'text-[#52525B] hover:text-[#111827]'
+                  }`}
+                >
+                  <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
+        {/* Catalogue Results */}
         {loading && comics.length === 0 ? (
-          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-8">
-            {[0, 1, 2, 3, 4, 5].map((n) => (
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
               <div key={n} className="space-y-3">
                 <div className="aspect-[3/4] w-full rounded-lg bg-[#F4F4F5] animate-pulse" />
                 <div className="h-3 w-2/3 rounded bg-[#F4F4F5] animate-pulse" />
@@ -350,47 +391,140 @@ export function CatalogueSection({
               No matching editions found
             </p>
             <p className="mt-2 text-sm text-[#52525B]">
-              Try clearing your search or switching language and format filters.
+              Try clearing your search or switching character, language, or format filters.
             </p>
             <button
               type="button"
-              onClick={() => {
-                setFranchise('all');
-                onFormatChange('All');
-                setLanguage('All');
-                setQuery('');
-              }}
+              onClick={handleResetAll}
               className="mt-5 inline-flex min-h-[42px] items-center rounded-lg bg-[#111827] px-5 py-2 text-sm font-semibold text-white hover:bg-[#DC2626] cursor-pointer"
             >
-              Show All Comics
+              Show All {comics.length} Editions
             </button>
           </div>
-        ) : (
-          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3 lg:gap-x-8">
-            {filteredComics.map((comic) => {
+        ) : viewMode === 'list' ? (
+          <div className="mt-6 divide-y divide-[#E4E4E7] rounded-xl border border-[#E4E4E7] bg-white">
+            {displayedComics.map((comic) => {
               const justAdded = recentlyAddedId === comic.id;
-              const discountPct =
-                comic.mrp > comic.price ? Math.round(((comic.mrp - comic.price) / comic.mrp) * 100) : 0;
+              return (
+                <article
+                  key={comic.id}
+                  className="group flex items-center gap-3.5 p-3 sm:gap-5 sm:p-4 transition-colors hover:bg-[#FAFAFA]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onSelectComic(comic)}
+                    className="h-[72px] w-[54px] shrink-0 overflow-hidden rounded-md bg-[#F4F4F5] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626]"
+                    aria-label={`View details for ${comic.title}`}
+                  >
+                    {comic.coverImage ? (
+                      <img
+                        src={comic.coverImage}
+                        alt={comic.title}
+                        loading="lazy"
+                        className="h-full w-full object-contain bg-white"
+                      />
+                    ) : (
+                      <div
+                        className="flex h-full w-full flex-col items-center justify-center p-1 text-center text-white"
+                        style={{
+                          background: `linear-gradient(145deg, ${comic.accentHex} 0%, ${comic.secondaryHex} 100%)`,
+                        }}
+                      >
+                        <span className="font-mono text-[10px] font-semibold leading-tight tabular-nums">
+                          {comic.issueNumber ?? (comic.franchise === 'phantom' ? 'PHM' : comic.franchise === 'mandrake' ? 'MAN' : 'POP')}
+                        </span>
+                        <span className="mt-0.5 text-[8px] font-medium uppercase tracking-wider text-white/80">
+                          {comic.languages[0].slice(0, 2)}
+                        </span>
+                      </div>
+                    )}
+                  </button>
 
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span className="text-[11px] font-semibold text-[#52525B]">
+                        {comic.franchiseLabel}
+                      </span>
+                      <span className="text-[#D4D4D8]" aria-hidden="true">·</span>
+                      <span className="text-[11px] font-medium text-[#52525B]">
+                        {comic.languages.join(', ')}
+                      </span>
+                      {comic.highlightTag && (
+                        <span className="text-[11px] font-semibold text-[#DC2626]">
+                          {comic.highlightTag}
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onSelectComic(comic)}
+                      className="mt-0.5 block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626]"
+                    >
+                      <h3 className="text-sm sm:text-[15px] font-bold text-[#111827] group-hover:text-[#DC2626] transition-colors line-clamp-1">
+                        {comic.title}
+                      </h3>
+                    </button>
+
+                    <p className="mt-0.5 text-[11px] text-[#71717A] truncate">
+                      {comic.format}
+                      {comic.isbn ? ` · ISBN ${comic.isbn}` : ''}
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-3 sm:gap-4">
+                    <span className="font-mono text-sm sm:text-[15px] font-semibold text-[#111827] tabular-nums">
+                      {formatINR(comic.price)}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => handleAdd(comic)}
+                      aria-label={`Add ${comic.title} to bag`}
+                      className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                        justAdded
+                          ? 'bg-[#15803D] text-white'
+                          : 'bg-[#111827] text-white hover:bg-[#DC2626]'
+                      }`}
+                    >
+                      {justAdded ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span className="hidden sm:inline">Added</span>
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span className="hidden sm:inline">Add</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6">
+            {displayedComics.map((comic) => {
+              const justAdded = recentlyAddedId === comic.id;
               return (
                 <article key={comic.id} className="group flex flex-col">
                   <button
                     type="button"
                     onClick={() => onSelectComic(comic)}
-                    className="relative w-full overflow-hidden rounded-lg bg-[#F4F4F5] p-2.5 sm:p-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] cursor-pointer"
+                    className="relative w-full overflow-hidden rounded-lg bg-[#F4F4F5] p-2 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] cursor-pointer"
                   >
                     <ComicCover comic={comic} />
                   </button>
 
-                  <div className="mt-3 flex flex-1 flex-col">
-                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs text-[#52525B]">
-                      <span>{comic.franchiseLabel}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{comic.format}</span>
+                  <div className="mt-2.5 flex flex-1 flex-col">
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-[#52525B]">
+                      <span>{comic.languages.join(' · ')}</span>
                       {comic.highlightTag && (
                         <>
-                          <span aria-hidden="true" className="hidden sm:inline">·</span>
-                          <span className="hidden sm:inline font-semibold text-[#DC2626]">
+                          <span aria-hidden="true">·</span>
+                          <span className="font-semibold text-[#DC2626]">
                             {comic.highlightTag}
                           </span>
                         </>
@@ -400,56 +534,34 @@ export function CatalogueSection({
                     <button
                       type="button"
                       onClick={() => onSelectComic(comic)}
-                      className="mt-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] cursor-pointer"
+                      className="mt-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] cursor-pointer"
                     >
-                      <h3 className="text-sm sm:text-base font-bold leading-snug text-[#111827] group-hover:text-[#DC2626] transition-colors line-clamp-1">
+                      <h3 className="text-sm font-bold leading-snug text-[#111827] group-hover:text-[#DC2626] transition-colors line-clamp-2">
                         {comic.title}
                       </h3>
-                      <p className="mt-0.5 text-xs text-[#52525B] line-clamp-1">
-                        {comic.subtitle}
-                      </p>
                     </button>
 
-                    <p className="mt-1.5 text-[11px] text-[#71717A] truncate">
-                      {comic.languages.join(' · ')}
-                    </p>
-
-                    <div className="mt-auto flex items-center justify-between gap-2 pt-3 border-t border-[#E4E4E7]">
-                      <div className="flex flex-wrap items-baseline gap-1.5">
-                        <span className="font-mono text-sm sm:text-[15px] font-semibold text-[#111827] tabular-nums">
-                          {formatINR(comic.price)}
-                        </span>
-                        {comic.mrp > comic.price && (
-                          <span className="font-mono text-[11px] text-[#71717A] line-through tabular-nums">
-                            {formatINR(comic.mrp)}
-                          </span>
-                        )}
-                        {discountPct > 0 && (
-                          <span className="hidden sm:inline text-[11px] font-semibold text-[#15803D] tabular-nums">
-                            -{discountPct}%
-                          </span>
-                        )}
-                      </div>
+                    <div className="mt-auto flex items-center justify-between gap-2 pt-2.5 border-t border-[#E4E4E7]">
+                      <span className="font-mono text-sm font-semibold text-[#111827] tabular-nums">
+                        {formatINR(comic.price)}
+                      </span>
 
                       <button
                         type="button"
                         onClick={() => handleAdd(comic)}
                         aria-label={`Add ${comic.title} to bag`}
-                        className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                        className={`inline-flex min-h-[36px] min-w-[36px] items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                           justAdded
                             ? 'bg-[#15803D] text-white'
                             : 'bg-[#111827] text-white hover:bg-[#DC2626]'
                         }`}
                       >
                         {justAdded ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span className="hidden sm:inline">Added</span>
-                          </>
+                          <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         ) : (
                           <>
                             <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span className="hidden sm:inline">Add</span>
+                            <span>Add</span>
                           </>
                         )}
                       </button>
@@ -458,6 +570,25 @@ export function CatalogueSection({
                 </article>
               );
             })}
+          </div>
+        )}
+
+        {remainingCount > 0 && (
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-[#111827] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#DC2626] cursor-pointer"
+            >
+              Show {Math.min(PAGE_SIZE, remainingCount)} More
+            </button>
+            <button
+              type="button"
+              onClick={() => setVisibleCount(filteredComics.length)}
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-[#D4D4D8] bg-white px-5 py-2.5 text-sm font-semibold text-[#111827] transition-colors hover:border-[#111827] cursor-pointer"
+            >
+              Show All ({filteredComics.length})
+            </button>
           </div>
         )}
       </div>

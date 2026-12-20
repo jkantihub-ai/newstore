@@ -14,7 +14,7 @@ export function ComicCover({ comic, className = '', priority = false }: ComicCov
   if (comic.coverImage && !imgFailed) {
     return (
       <div
-        className={`relative aspect-[3/4] w-full overflow-hidden rounded-md bg-[#F4F5F7] ${className}`}
+        className={`relative aspect-[3/4] w-full overflow-hidden rounded-md bg-white p-1 ${className}`}
       >
         <img
           src={comic.coverImage}
@@ -22,9 +22,9 @@ export function ComicCover({ comic, className = '', priority = false }: ComicCov
           referrerPolicy="no-referrer"
           loading={priority ? 'eager' : 'lazy'}
           onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         />
-        <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/8" />
+        <div className="pointer-events-none absolute inset-0 rounded-md ring-1 ring-inset ring-black/8" />
       </div>
     );
   }
@@ -89,7 +89,9 @@ export function ComicCover({ comic, className = '', priority = false }: ComicCov
 
         <div className={`flex items-center justify-between border-t border-white/20 pt-3 text-[11px] text-white/80 ${isBoxSet ? 'pl-2' : ''}`}>
           <span>{comic.publisher}</span>
-          <span className="font-mono tabular-nums">{comic.pages} pp</span>
+          <span className="font-mono tabular-nums">
+            {comic.pages ? `${comic.pages} pp` : comic.languages[0]}
+          </span>
         </div>
       </div>
     </div>

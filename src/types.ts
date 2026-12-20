@@ -16,10 +16,11 @@ export interface ComicItem {
   issueNumber?: string;
   format: EditionFormat;
   publisher: string;
+  isbn?: string;
   mrp: number;
   price: number;
-  pages: number;
-  binding: string;
+  pages?: number;
+  binding?: string;
   languages: LanguageOption[];
   inStock: boolean;
   highlightTag?: string;

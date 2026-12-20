@@ -11,7 +11,6 @@ import { COMIC_CATALOGUE, WORLD_REALMS } from './data/catalogue';
 import {
   CartItem,
   CatalogueApiResponse,
-  CatalogueSourceType,
   ComicItem,
   CustomerDetails,
   EditionFormat,
@@ -44,9 +43,6 @@ function readJsonStorage<T>(key: string, fallback: T): T {
 
 export default function App() {
   const [comics, setComics] = useState<ComicItem[]>(COMIC_CATALOGUE);
-  const [catalogueSource, setCatalogueSource] = useState<CatalogueSourceType>('snapshot');
-  const [catalogueNotice, setCatalogueNotice] = useState<string | null>(null);
-  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [loadingCatalogue, setLoadingCatalogue] = useState<boolean>(true);
 
   const [bagItems, setBagItems] = useState<CartItem[]>(() =>
@@ -77,34 +73,26 @@ export default function App() {
   const [activeFormatPreset, setActiveFormatPreset] = useState<EditionFormat | 'All'>('All');
   const [activeSection, setActiveSection] = useState<string>('top');
 
-  const fetchCatalogue = useCallback(async (forceRefresh = false) => {
+  const fetchCatalogue = useCallback(async () => {
     setLoadingCatalogue(true);
     try {
-      const endpoint = forceRefresh ? '/api/catalogue?refresh=1' : '/api/catalogue';
-      const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+      const response = await fetch('/api/catalogue', { headers: { Accept: 'application/json' } });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
       const data = (await response.json()) as CatalogueApiResponse;
       if (Array.isArray(data.items) && data.items.length > 0) {
         setComics(data.items);
-        setCatalogueSource(data.source);
-        setCatalogueNotice(data.notice);
-        setLastSyncedAt(data.fetchedAt);
       }
     } catch {
-      setCatalogueSource('snapshot');
-      setCatalogueNotice(
-        'Unable to reach the local catalogue sync endpoint right now. Showing the verified Phantom, Mandrake & Popeye snapshot.'
-      );
-      setLastSyncedAt(new Date().toISOString());
+      // Keep default licensed catalogue silently
     } finally {
       setLoadingCatalogue(false);
     }
   }, []);
 
   useEffect(() => {
-    void fetchCatalogue(false);
+    void fetchCatalogue();
 
     fetch('/api/config')
       .then((res) => (res.ok ? res.json() : null))
@@ -227,13 +215,7 @@ export default function App() {
     );
   };
 
-  const handleImportCatalogue = (items: ComicItem[]) => {
-    setComics(items);
-    setCatalogueSource('imported');
-    setCatalogueNotice(null);
-    setLastSyncedAt(new Date().toISOString());
-    setActiveFormatPreset('All');
-  };
+
 
   return (
     <div className="min-h-screen bg-white text-[#111827] overflow-x-clip">
@@ -246,25 +228,17 @@ export default function App() {
       <main>
         <HeroSection
           spotlightComics={spotlightComics}
-          source={catalogueSource}
-          loading={loadingCatalogue}
           onSelectComic={setSelectedComic}
           onBrowseCatalogue={() => {
             setActiveFormatPreset('All');
             handleNavigate('catalogue');
           }}
           onExploreWorlds={() => handleNavigate('worlds')}
-          onSyncLive={() => void fetchCatalogue(true)}
         />
 
         <CatalogueSection
           comics={comics}
           loading={loadingCatalogue}
-          source={catalogueSource}
-          notice={catalogueNotice}
-          lastSyncedAt={lastSyncedAt}
-          onSyncLive={() => void fetchCatalogue(true)}
-          onImportCatalogue={handleImportCatalogue}
           onSelectComic={setSelectedComic}
           onQuickAdd={(comic, language) => handleAddToBag(comic, language, 1)}
           activeFormatPreset={activeFormatPreset}

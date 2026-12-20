@@ -145,13 +145,27 @@ export function ProductModal({
                   <span className="font-semibold text-[#111827]">{comic.publisher}</span>
                 </div>
                 <div>
-                  <span className="text-[#52525B]">Extent: </span>
-                  <span className="font-mono font-semibold text-[#111827] tabular-nums">{comic.pages} pp</span>
+                  <span className="text-[#52525B]">Language: </span>
+                  <span className="font-semibold text-[#111827]">{comic.languages.join(', ')}</span>
                 </div>
-                <div className="col-span-2">
-                  <span className="text-[#52525B]">Edition Format: </span>
-                  <span className="font-semibold text-[#111827]">{comic.binding}</span>
-                </div>
+                {comic.isbn && (
+                  <div className="col-span-2">
+                    <span className="text-[#52525B]">ISBN-13: </span>
+                    <span className="font-mono font-semibold text-[#111827] tabular-nums">{comic.isbn}</span>
+                  </div>
+                )}
+                {comic.pages && (
+                  <div>
+                    <span className="text-[#52525B]">Extent: </span>
+                    <span className="font-mono font-semibold text-[#111827] tabular-nums">{comic.pages} pp</span>
+                  </div>
+                )}
+                {comic.binding && (
+                  <div>
+                    <span className="text-[#52525B]">Format: </span>
+                    <span className="font-semibold text-[#111827]">{comic.binding}</span>
+                  </div>
+                )}
               </div>
 
               <div className="mt-5">

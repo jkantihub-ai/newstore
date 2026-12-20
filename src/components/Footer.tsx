@@ -65,7 +65,7 @@ export function Footer({ storeWhatsApp, onNavigate }: FooterProps) {
                 Lyfex Comics
               </p>
               <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#52525B]">
-                Official New Year 2027 flagship store synced with store.lyfexdigital.com for licensed Phantom, Mandrake the Magician, and Popeye comic editions.
+                Official New Year 2027 flagship store for licensed Phantom, Mandrake the Magician, and Popeye comic editions.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-4 text-xs font-medium text-[#52525B]">
                 <span className="inline-flex items-center gap-1.5">
@@ -137,7 +137,7 @@ export function Footer({ storeWhatsApp, onNavigate }: FooterProps) {
           </div>
 
           <div className="mt-10 flex flex-col gap-2 border-t border-[#E4E4E7] pt-6 text-xs text-[#52525B] sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2027 Lyfex Comics · Synced with store.lyfexdigital.com</p>
+            <p>© 2027 Lyfex Comics · Official Flagship Store</p>
             <p>Happy New Year 2027 · Licensed Phantom, Mandrake &amp; Popeye editions.</p>
           </div>
         </div>
