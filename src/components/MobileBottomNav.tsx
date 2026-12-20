@@ -15,8 +15,8 @@ export function MobileBottomNav({
 }: MobileBottomNavProps) {
   const tabs = [
     { id: 'top', label: 'Home', icon: Home },
-    { id: 'catalogue', label: 'Catalogue', icon: BookOpen },
-    { id: 'worlds', label: 'Universes', icon: Compass },
+    { id: 'catalogue', label: 'Comics', icon: BookOpen },
+    { id: 'worlds', label: 'Heroes', icon: Compass },
   ];
 
   return (

@@ -55,25 +55,24 @@ export function ComicCover({ comic, className = '', priority = false }: ComicCov
 
         <div className={`my-auto flex flex-col items-start text-left ${isBoxSet ? 'pl-2' : ''}`}>
           <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-white/15 backdrop-blur-sm">
-            {comic.franchise === 'phantom' && (
+            {imgFailed ? (
+              <BookOpen className="h-5 w-5" aria-hidden="true" />
+            ) : comic.franchise === 'phantom' ? (
               <svg viewBox="0 0 24 24" className="h-5 w-5 stroke-current fill-none" strokeWidth="1.8" aria-hidden="true">
                 <path d="M12 3L4 7v5c0 5 3.4 8.7 8 9.8 4.6-1.1 8-4.8 8-9.8V7l-8-4z" />
                 <path d="M8.5 11.5L12 13l3.5-1.5" />
               </svg>
-            )}
-            {comic.franchise === 'mandrake' && (
+            ) : comic.franchise === 'mandrake' ? (
               <svg viewBox="0 0 24 24" className="h-5 w-5 stroke-current fill-none" strokeWidth="1.8" aria-hidden="true">
                 <path d="M4 18h16M7 18V9a2 2 0 012-2h6a2 2 0 012 2v9M7 14h10" />
                 <circle cx="12" cy="4" r="1.3" />
               </svg>
-            )}
-            {comic.franchise === 'popeye' && (
+            ) : (
               <svg viewBox="0 0 24 24" className="h-5 w-5 stroke-current fill-none" strokeWidth="1.8" aria-hidden="true">
                 <circle cx="12" cy="5.5" r="2" />
                 <path d="M12 7.5v12M8.5 10.5h7M5.5 13.5a6.5 6.5 0 0013 0" />
               </svg>
             )}
-            {imgFailed && <BookOpen className="h-5 w-5" aria-hidden="true" />}
           </div>
 
           <p className="text-[11px] font-medium text-white/80">

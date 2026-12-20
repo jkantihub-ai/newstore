@@ -1,12 +1,12 @@
 import { ComicItem, EditionFormat, FranchiseId, LanguageOption, WorldRealm } from '../types';
 
 export const COVER_ASSETS = {
-  phantomJungle: '/src/assets/images/cover_phantom_jungle_1797736301304.jpg',
-  phantomSaga: '/src/assets/images/cover_phantom_saga_1797736303555.jpg',
-  mandrakeIllusion: '/src/assets/images/cover_mandrake_illusion_1797736304805.jpg',
-  mandrakeObservatory: '/src/assets/images/cover_mandrake_observatory_1797736304643.jpg',
-  popeyeVoyage: '/src/assets/images/cover_popeye_voyage_1797736304405.jpg',
-  popeyeHarbor: '/src/assets/images/cover_popeye_harbor_1797736305332.jpg',
+  phantomJungle: './src/assets/images/cover_phantom_jungle_1797736301304.jpg',
+  phantomSaga: './src/assets/images/cover_phantom_saga_1797736303555.jpg',
+  mandrakeIllusion: './src/assets/images/cover_mandrake_illusion_1797736304805.jpg',
+  mandrakeObservatory: './src/assets/images/cover_mandrake_observatory_1797736304643.jpg',
+  popeyeVoyage: './src/assets/images/cover_popeye_voyage_1797736304405.jpg',
+  popeyeHarbor: './src/assets/images/cover_popeye_harbor_1797736305332.jpg',
 } as const;
 
 export const STORE_ORIGIN = 'https://store.lyfexdigital.com';
@@ -57,7 +57,7 @@ function makeComic(entry: RawEntry): ComicItem {
     inStock: true,
     highlightTag: entry.highlightTag,
     description: entry.description,
-    coverImage: `/src/assets/covers/${entry.id}.jpg`,
+    coverImage: `./src/assets/covers/${entry.id}.jpg`,
     coverStyle: 'illustrated',
     accentHex: meta.accent,
     secondaryHex: meta.secondary,

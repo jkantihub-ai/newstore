@@ -84,7 +84,7 @@ export function ProductModal({
         aria-hidden="true"
       />
 
-      <div className="relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-[#E4E4E7] bg-white shadow-2xl sm:rounded-xl">
+      <div className="relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl border border-[#E4E4E7] bg-white shadow-2xl sm:rounded-2xl">
         <div className="flex justify-center pt-3 sm:hidden">
           <div className="h-1 w-10 rounded-full bg-[#D4D4D8]" />
         </div>
@@ -169,8 +169,8 @@ export function ProductModal({
               </div>
 
               <div className="mt-5">
-                <p className="text-xs font-semibold text-[#111827] mb-2">
-                  Select Language Edition
+                <p className="text-xs font-bold text-[#111827] mb-2">
+                  Pick a Language
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {comic.languages.map((lang) => {
@@ -180,7 +180,7 @@ export function ProductModal({
                         key={lang}
                         type="button"
                         onClick={() => setSelectedLanguage(lang)}
-                        className={`min-h-[40px] rounded-lg border px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`min-h-[44px] rounded-xl border px-4 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                           isSelected
                             ? 'border-[#111827] bg-[#111827] text-white'
                             : 'border-[#D4D4D8] bg-white text-[#111827] hover:border-[#111827]'
@@ -194,8 +194,8 @@ export function ProductModal({
               </div>
 
               <div className="mt-5 flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#111827]">Quantity</span>
-                <div className="inline-flex items-center rounded-lg border border-[#D4D4D8] bg-white">
+                <span className="text-xs font-bold text-[#111827]">How Many?</span>
+                <div className="inline-flex items-center rounded-xl border border-[#D4D4D8] bg-white">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}

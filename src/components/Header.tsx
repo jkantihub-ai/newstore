@@ -16,14 +16,35 @@ export function Header({ bagCount, onOpenBag, onNavigate }: HeaderProps) {
             e.preventDefault();
             onNavigate('top');
           }}
-          className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-[#111827] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DC2626]"
+          className="inline-flex items-center gap-2 font-display text-xl md:text-2xl font-extrabold tracking-tight text-[#111827] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DC2626]"
         >
-          Lyfex Comics
+          <svg
+            viewBox="0 0 28 28"
+            className="h-6 w-6 md:h-7 md:w-7 shrink-0 text-[#DC2626]"
+            aria-hidden="true"
+          >
+            <path
+              fill="currentColor"
+              d="M14 1.5l2.7 5.2 5.7-1.2-1.1 5.7 5.2 2.8-5.2 2.8 1.1 5.7-5.7-1.2-2.7 5.2-2.7-5.2-5.7 1.2 1.1-5.7-5.2-2.8 5.2-2.8-1.1-5.7 5.7 1.2z"
+            />
+            <text
+              x="14"
+              y="17.8"
+              textAnchor="middle"
+              fill="#FFFFFF"
+              fontSize="11"
+              fontWeight="800"
+              fontFamily="system-ui, sans-serif"
+            >
+              L
+            </text>
+          </svg>
+          <span>Lyfex Comics</span>
         </a>
 
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#52525B]"
+          className="hidden md:flex items-center gap-7 text-sm font-semibold text-[#52525B]"
         >
           <a
             href="#catalogue"
@@ -33,7 +54,7 @@ export function Header({ bagCount, onOpenBag, onNavigate }: HeaderProps) {
             }}
             className="whitespace-nowrap shrink-0 transition-colors hover:text-[#111827] hover:underline underline-offset-4 decoration-[#DC2626]"
           >
-            Catalogue
+            Comics
           </a>
           <a
             href="#box-sets"
@@ -53,7 +74,7 @@ export function Header({ bagCount, onOpenBag, onNavigate }: HeaderProps) {
             }}
             className="whitespace-nowrap shrink-0 transition-colors hover:text-[#111827] hover:underline underline-offset-4 decoration-[#DC2626]"
           >
-            Universes
+            Heroes
           </a>
           <a
             href="#ordering"
@@ -63,7 +84,7 @@ export function Header({ bagCount, onOpenBag, onNavigate }: HeaderProps) {
             }}
             className="whitespace-nowrap shrink-0 transition-colors hover:text-[#111827] hover:underline underline-offset-4 decoration-[#DC2626]"
           >
-            WhatsApp Order
+            How to Order
           </a>
         </nav>
 
@@ -71,10 +92,12 @@ export function Header({ bagCount, onOpenBag, onNavigate }: HeaderProps) {
           type="button"
           onClick={onOpenBag}
           aria-label={`Open shopping bag with ${bagCount} items`}
-          className="inline-flex min-h-[38px] md:min-h-[40px] items-center gap-2 rounded-lg bg-[#DC2626] px-3.5 md:px-4 py-1.5 text-xs md:text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#B91C1C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] cursor-pointer"
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#DC2626] px-4 py-1.5 text-xs md:text-sm font-bold text-white whitespace-nowrap shrink-0 shadow-sm transition-transform duration-150 hover:bg-[#B91C1C] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] cursor-pointer"
         >
           <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="tabular-nums">Bag ({bagCount})</span>
+          <span key={bagCount} className="inline-block tabular-nums animate-pop-in">
+            My Bag ({bagCount})
+          </span>
         </button>
       </div>
     </header>

@@ -51,6 +51,14 @@ const SNOWFLAKES = [
   { left: '92%', size: 11, delay: '2.9s', duration: '10.5s' },
 ];
 
+const SPARKLES = [
+  { left: '12%', top: '24%', size: 14, delay: '0.4s', duration: '4.6s' },
+  { left: '36%', top: '68%', size: 12, delay: '1.8s', duration: '5.2s' },
+  { left: '54%', top: '22%', size: 15, delay: '0.9s', duration: '4.9s' },
+  { left: '78%', top: '72%', size: 13, delay: '2.5s', duration: '5.4s' },
+  { left: '90%', top: '34%', size: 16, delay: '1.2s', duration: '4.4s' },
+];
+
 export function HeroSection({
   spotlightComics,
   onSelectComic,
@@ -187,31 +195,145 @@ export function HeroSection({
         </div>
       )}
 
-      {/* Subtle bright-mode snowflakes for Christmas / Dual theme */}
+      {/* Crisp twinkling holiday string lights strip */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none relative w-full overflow-hidden border-b border-[#E4E4E7]/60 bg-white/60"
+      >
+        <svg viewBox="0 0 1200 28" className="block h-6 w-full" preserveAspectRatio="none">
+          <path
+            d="M0 4 Q100 22 200 4 T400 4 T600 4 T800 4 T1000 4 T1200 4"
+            fill="none"
+            stroke="#166534"
+            strokeOpacity="0.35"
+            strokeWidth="2"
+          />
+          {[
+            { x: 60, y: 13, c: isNewYear ? '#DC2626' : '#166534', d: '0s' },
+            { x: 140, y: 13, c: '#DC2626', d: '0.5s' },
+            { x: 260, y: 13, c: isChristmas ? '#166534' : '#D97706', d: '1.0s' },
+            { x: 340, y: 13, c: '#DC2626', d: '1.4s' },
+            { x: 460, y: 13, c: '#166534', d: '0.3s' },
+            { x: 540, y: 13, c: isChristmas ? '#DC2626' : '#D97706', d: '0.8s' },
+            { x: 660, y: 13, c: '#DC2626', d: '1.2s' },
+            { x: 740, y: 13, c: '#166534', d: '0.6s' },
+            { x: 860, y: 13, c: isNewYear ? '#DC2626' : '#D97706', d: '1.5s' },
+            { x: 940, y: 13, c: '#166534', d: '0.2s' },
+            { x: 1060, y: 13, c: '#DC2626', d: '0.9s' },
+            { x: 1140, y: 13, c: '#166534', d: '1.3s' },
+          ].map((bulb, i) => (
+            <circle
+              key={i}
+              cx={bulb.x}
+              cy={bulb.y}
+              r="5.5"
+              fill={bulb.c}
+              className="animate-twinkle"
+              style={{ animationDelay: bulb.d }}
+            />
+          ))}
+        </svg>
+      </div>
+
+      {/* Comic halftone dot pattern for bright playful texture */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 top-14 h-80 w-80 sm:h-[420px] sm:w-[420px] opacity-[0.14]"
+        viewBox="0 0 200 200"
+      >
+        <defs>
+          <pattern id="hero-halftone" width="14" height="14" patternUnits="userSpaceOnUse">
+            <circle cx="3" cy="3" r="2.4" fill={isChristmas ? '#166534' : '#DC2626'} />
+          </pattern>
+        </defs>
+        <rect width="200" height="200" fill="url(#hero-halftone)" />
+      </svg>
+
+      {/* Bright-mode falling snowflakes for Christmas / Dual theme */}
       {showSnow && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-9 bottom-0 overflow-hidden"
+          className="pointer-events-none absolute inset-x-0 top-14 bottom-0 overflow-hidden"
         >
           {SNOWFLAKES.map((flake, i) => (
             <span
               key={i}
-              className="holiday-flake absolute -top-4 text-[#166534]/20"
+              className="holiday-flake absolute -top-4 text-[#166534]/45"
               style={{
                 left: flake.left,
                 animationDelay: flake.delay,
                 animationDuration: flake.duration,
               }}
             >
-              <Snowflake style={{ width: flake.size, height: flake.size }} />
+              <Snowflake style={{ width: flake.size + 4, height: flake.size + 4 }} />
             </span>
           ))}
         </div>
       )}
 
+      {/* Drifting 4-point star sparkles for New Year / Dual theme */}
+      {(isNewYear || isBoth) && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-14 bottom-0 overflow-hidden"
+        >
+          {SPARKLES.map((sp, i) => (
+            <svg
+              key={i}
+              viewBox="0 0 24 24"
+              className="holiday-sparkle absolute text-[#DC2626]/55"
+              style={{
+                left: sp.left,
+                top: sp.top,
+                width: sp.size + 4,
+                height: sp.size + 4,
+                animationDelay: sp.delay,
+                animationDuration: sp.duration,
+              }}
+            >
+              <path
+                fill="currentColor"
+                d="M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4z"
+              />
+            </svg>
+          ))}
+        </div>
+      )}
+
+      {/* Decorative pine sprig corner graphic for Christmas / Dual theme */}
+      {showSnow && (
+        <>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 120"
+            className="pointer-events-none absolute -left-3 bottom-0 h-32 w-32 sm:h-40 sm:w-40 text-[#166534]/28"
+          >
+            <path
+              fill="currentColor"
+              d="M10 112c18-16 32-38 40-62-22 10-38 32-40 62zm16-2c22-12 42-28 56-48-24 6-46 22-56 48zm-10-22c6-20 18-38 34-52-18 8-30 28-34 52z"
+            />
+            <circle cx="52" cy="82" r="5.5" fill="#DC2626" opacity="0.85" />
+            <circle cx="63" cy="91" r="4.5" fill="#DC2626" opacity="0.85" />
+            <circle cx="47" cy="93" r="4" fill="#DC2626" opacity="0.75" />
+          </svg>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 120"
+            className="pointer-events-none absolute -right-3 bottom-0 h-28 w-28 sm:h-36 sm:w-36 -scale-x-100 text-[#166534]/24"
+          >
+            <path
+              fill="currentColor"
+              d="M10 112c18-16 32-38 40-62-22 10-38 32-40 62zm16-2c22-12 42-28 56-48-24 6-46 22-56 48z"
+            />
+            <circle cx="52" cy="82" r="5" fill="#DC2626" opacity="0.8" />
+            <circle cx="62" cy="90" r="4" fill="#DC2626" opacity="0.75" />
+          </svg>
+        </>
+      )}
+
       <div className="relative z-10 mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-6 animate-fade-up">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <p className={`inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide ${accentTextClass}`}>
                 {isChristmas ? (
@@ -228,25 +350,25 @@ export function HeroSection({
             </h1>
 
             <p className="mt-4 max-w-xl text-base sm:text-[17px] leading-relaxed text-[#52525B]">
-              Licensed Phantom, Mandrake &amp; Popeye print editions, specials, and collector box sets in English, Hindi, and Bengali. Prepaid WhatsApp ordering only.
+              Fun comic adventures, specials, and collector boxes starring Phantom, Mandrake &amp; Popeye in English, Hindi, and Bengali. Easy prepaid ordering on WhatsApp with a grown-up.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
                 onClick={onBrowseCatalogue}
-                className={`inline-flex min-h-[46px] items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold text-white whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer ${primaryBtnClass}`}
+                className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white whitespace-nowrap shadow-sm transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer ${primaryBtnClass}`}
               >
-                <span>Shop Catalogue</span>
+                <span>Browse Comics</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
                 onClick={onExploreWorlds}
-                className="inline-flex min-h-[46px] items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-white px-5 py-3 text-sm font-semibold text-[#111827] whitespace-nowrap transition-colors hover:border-[#111827] cursor-pointer"
+                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border-2 border-[#E4E4E7] bg-white px-5 py-3 text-sm font-bold text-[#111827] whitespace-nowrap transition-colors hover:border-[#111827] active:scale-95 cursor-pointer"
               >
-                <span>Explore Universes</span>
+                <span>Meet the Heroes</span>
               </button>
             </div>
 
@@ -287,56 +409,119 @@ export function HeroSection({
             </div>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="relative lg:col-span-6 animate-fade-up" style={{ animationDelay: '120ms' }}>
             {first && second && third ? (
-              <div className="mx-auto grid max-w-lg grid-cols-3 items-end gap-3 sm:gap-4 lg:max-w-none">
-                <button
-                  type="button"
-                  onClick={() => onSelectComic(first)}
-                  className="group flex flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DC2626] cursor-pointer"
+              <div className="relative mx-auto max-w-lg lg:max-w-none">
+                {/* Crisp radial comic action burst behind the spotlight covers */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 360 260"
+                  className="pointer-events-none absolute -inset-x-6 -top-8 -bottom-4 h-[112%] w-[112%] opacity-[0.14]"
                 >
-                  <div className="w-full overflow-hidden rounded-lg bg-[#F4F4F5] p-1.5 shadow-md shadow-black/8 transition-transform duration-200 group-hover:-translate-y-1">
-                    <ComicCover comic={first} priority />
-                  </div>
-                  <span className="mt-2.5 text-xs font-semibold text-[#111827] truncate">
-                    {first.franchiseLabel}
-                  </span>
-                  <span className="font-mono text-xs text-[#52525B] tabular-nums">
-                    {formatINR(first.price)}
-                  </span>
-                </button>
+                  <g fill={isChristmas ? '#166534' : '#DC2626'}>
+                    <polygon points="180,130 162,0 198,0" />
+                    <polygon points="180,130 278,8 308,30" />
+                    <polygon points="180,130 356,92 360,128" />
+                    <polygon points="180,130 342,208 318,236" />
+                    <polygon points="180,130 218,260 182,260" />
+                    <polygon points="180,130 82,250 52,226" />
+                    <polygon points="180,130 0,164 4,126" />
+                    <polygon points="180,130 20,52 46,24" />
+                  </g>
+                </svg>
 
-                <button
-                  type="button"
-                  onClick={() => onSelectComic(second)}
-                  className="group flex -translate-y-4 sm:-translate-y-6 flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DC2626] cursor-pointer"
+                {/* Bouncing comic speech-bubble sticker */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-7 -left-1 sm:-left-3 z-20 animate-bounce-gentle"
                 >
-                  <div className="w-full overflow-hidden rounded-lg bg-[#F4F4F5] p-1.5 shadow-lg shadow-black/12 ring-1 ring-[#E4E4E7] transition-transform duration-200 group-hover:-translate-y-1">
-                    <ComicCover comic={second} priority />
+                  <div
+                    className={`relative rounded-xl border-2 border-[#111827] px-3 py-1.5 text-xs font-extrabold text-white shadow-[3px_3px_0px_#111827] ${
+                      isChristmas ? 'bg-[#166534]' : 'bg-[#DC2626]'
+                    }`}
+                  >
+                    <span>{isChristmas ? 'Great Gifts!' : '96 Comics!'}</span>
+                    <span
+                      className={`absolute -bottom-[7px] left-5 h-3 w-3 rotate-45 border-r-2 border-b-2 border-[#111827] ${
+                        isChristmas ? 'bg-[#166534]' : 'bg-[#DC2626]'
+                      }`}
+                    />
                   </div>
-                  <span className="mt-2.5 text-xs font-semibold text-[#111827] truncate">
-                    Mandrake
-                  </span>
-                  <span className="font-mono text-xs text-[#52525B] tabular-nums">
-                    {formatINR(second.price)}
-                  </span>
-                </button>
+                </div>
 
-                <button
-                  type="button"
-                  onClick={() => onSelectComic(third)}
-                  className="group flex flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DC2626] cursor-pointer"
+                {/* Rotating crisp comic starburst seal */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-6 -right-2 sm:-right-3 z-20 flex h-16 w-16 sm:h-[70px] sm:w-[70px] items-center justify-center"
                 >
-                  <div className="w-full overflow-hidden rounded-lg bg-[#F4F4F5] p-1.5 shadow-md shadow-black/8 transition-transform duration-200 group-hover:-translate-y-1">
-                    <ComicCover comic={third} priority />
-                  </div>
-                  <span className="mt-2.5 text-xs font-semibold text-[#111827] truncate">
-                    {third.franchiseLabel}
+                  <svg
+                    viewBox="0 0 64 64"
+                    className={`animate-starburst-spin absolute inset-0 h-full w-full drop-shadow-sm ${
+                      isChristmas ? 'text-[#166534]' : 'text-[#DC2626]'
+                    }`}
+                  >
+                    <path
+                      fill="currentColor"
+                      d="M32 2l5.2 9.4 10.6-2-1.8 10.6 9.4 5.2-9.4 5.2 1.8 10.6-10.6-2L32 62l-5.2-9.4-10.6 2 1.8-10.6-9.4-5.2 9.4-5.2-1.8-10.6 10.6 2z"
+                    />
+                  </svg>
+                  <span className="relative z-10 font-display text-[11px] sm:text-xs font-extrabold tracking-tight text-white leading-none text-center">
+                    {isChristmas ? 'GIFT' : '2027'}
                   </span>
-                  <span className="font-mono text-xs text-[#52525B] tabular-nums">
-                    {formatINR(third.price)}
-                  </span>
-                </button>
+                </div>
+
+                <div className="grid grid-cols-3 items-end gap-3 sm:gap-4">
+                  <button
+                    type="button"
+                    onClick={() => onSelectComic(first)}
+                    className="group flex flex-col text-left animate-hero-float focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DC2626] cursor-pointer"
+                    style={{ animationDelay: '0s' }}
+                  >
+                    <div className="w-full overflow-hidden rounded-2xl border border-[#E4E4E7] bg-white p-1.5 shadow-md shadow-black/8 transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:-rotate-1">
+                      <ComicCover comic={first} priority />
+                    </div>
+                    <span className="mt-2.5 text-xs font-bold text-[#111827] truncate">
+                      {first.franchiseLabel}
+                    </span>
+                    <span className="font-mono text-xs font-medium text-[#52525B] tabular-nums">
+                      {formatINR(first.price)}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onSelectComic(second)}
+                    className="group flex -translate-y-4 sm:-translate-y-6 flex-col text-left animate-hero-float focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DC2626] cursor-pointer"
+                    style={{ animationDelay: '0.7s' }}
+                  >
+                    <div className="w-full overflow-hidden rounded-2xl border border-[#E4E4E7] bg-white p-1.5 shadow-lg shadow-black/12 transition-transform duration-200 group-hover:-translate-y-1.5">
+                      <ComicCover comic={second} priority />
+                    </div>
+                    <span className="mt-2.5 text-xs font-bold text-[#111827] truncate">
+                      Mandrake
+                    </span>
+                    <span className="font-mono text-xs font-medium text-[#52525B] tabular-nums">
+                      {formatINR(second.price)}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onSelectComic(third)}
+                    className="group flex flex-col text-left animate-hero-float focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DC2626] cursor-pointer"
+                    style={{ animationDelay: '1.4s' }}
+                  >
+                    <div className="w-full overflow-hidden rounded-2xl border border-[#E4E4E7] bg-white p-1.5 shadow-md shadow-black/8 transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:rotate-1">
+                      <ComicCover comic={third} priority />
+                    </div>
+                    <span className="mt-2.5 text-xs font-bold text-[#111827] truncate">
+                      {third.franchiseLabel}
+                    </span>
+                    <span className="font-mono text-xs font-medium text-[#52525B] tabular-nums">
+                      {formatINR(third.price)}
+                    </span>
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-3 gap-4">
@@ -348,27 +533,31 @@ export function HeroSection({
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-[#E4E4E7] pt-6 sm:grid-cols-4 lg:mt-14">
-          <div>
-            <p className="font-mono text-lg font-semibold text-[#111827] tabular-nums">
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-4 lg:mt-14">
+          <div className="rounded-2xl border border-[#E4E4E7] bg-white p-3.5 sm:p-4 shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
+            <p className="font-mono text-base sm:text-lg font-bold text-[#DC2626] tabular-nums">
               {countdownValue}
             </p>
-            <p className="text-xs text-[#52525B]">{countdownLabel}</p>
+            <p className="mt-0.5 text-xs font-medium text-[#52525B]">{countdownLabel}</p>
           </div>
-          <div>
-            <p className="font-display text-lg font-bold text-[#111827]">3 Languages</p>
-            <p className="text-xs text-[#52525B]">English, Hindi &amp; Bengali</p>
+          <div className="rounded-2xl border border-[#E4E4E7] bg-white p-3.5 sm:p-4 shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
+            <p className="font-display text-base sm:text-lg font-extrabold text-[#111827]">
+              3 Languages
+            </p>
+            <p className="mt-0.5 text-xs font-medium text-[#52525B]">English, Hindi &amp; Bengali</p>
           </div>
-          <div>
-            <p className="flex items-center gap-1.5 font-display text-lg font-bold text-[#111827]">
-              <MessageCircle className="h-4 w-4 text-[#15803D]" aria-hidden="true" />
+          <div className="rounded-2xl border border-[#E4E4E7] bg-white p-3.5 sm:p-4 shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
+            <p className="flex items-center gap-1.5 font-display text-base sm:text-lg font-extrabold text-[#111827]">
+              <MessageCircle className="h-4 w-4 text-[#15803D] shrink-0" aria-hidden="true" />
               <span>Prepaid WhatsApp</span>
             </p>
-            <p className="text-xs text-[#52525B]">UPI &amp; Bank Transfer</p>
+            <p className="mt-0.5 text-xs font-medium text-[#52525B]">UPI &amp; Bank Transfer</p>
           </div>
-          <div>
-            <p className="font-display text-lg font-bold text-[#111827]">Pan-India Shipping</p>
-            <p className="text-xs text-[#52525B]">Free on orders above ₹999</p>
+          <div className="rounded-2xl border border-[#E4E4E7] bg-white p-3.5 sm:p-4 shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
+            <p className="font-display text-base sm:text-lg font-extrabold text-[#166534]">
+              Pan-India Shipping
+            </p>
+            <p className="mt-0.5 text-xs font-medium text-[#52525B]">Free on orders above ₹999</p>
           </div>
         </div>
       </div>

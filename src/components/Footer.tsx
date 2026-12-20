@@ -25,28 +25,45 @@ export function Footer({ storeWhatsApp, onNavigate }: FooterProps) {
             </h2>
           </div>
 
-          <div className="mt-8 grid gap-8 sm:grid-cols-3">
-            <div className="border-t-2 border-[#111827] pt-4">
-              <p className="font-mono text-xs font-semibold text-[#DC2626] tabular-nums">01</p>
-              <h3 className="mt-2 text-base font-bold text-[#111827]">
-                Pick Your Issues
+          <div className="mt-8 grid gap-5 sm:grid-cols-3">
+            <div className="group rounded-2xl border border-[#E4E4E7] bg-[#FAFAFA] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#111827]/25 hover:bg-white hover:shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#DC2626] text-xs font-extrabold text-white">
+                  01
+                </span>
+                <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#DC2626]/70" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h10M4 18h14" />
+                </svg>
+              </div>
+              <h3 className="mt-4 text-base font-bold text-[#111827]">
+                Pick Your Comics
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[#52525B]">
                 Filter Phantom, Mandrake, and Popeye editions by format or language (English, Hindi, Bengali) and add to your bag.
               </p>
             </div>
-            <div className="border-t-2 border-[#111827] pt-4">
-              <p className="font-mono text-xs font-semibold text-[#DC2626] tabular-nums">02</p>
-              <h3 className="mt-2 text-base font-bold text-[#111827]">
-                Click Order via WhatsApp
+            <div className="group rounded-2xl border border-[#E4E4E7] bg-[#FAFAFA] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#111827]/25 hover:bg-white hover:shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#166534] text-xs font-extrabold text-white">
+                  02
+                </span>
+                <MessageCircle className="h-5 w-5 text-[#166534]/75" aria-hidden="true" />
+              </div>
+              <h3 className="mt-4 text-base font-bold text-[#111827]">
+                Order on WhatsApp
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[#52525B]">
-                Your selected cart compiles into a formatted message with SKUs, quantities, languages, and totals inside WhatsApp.
+                Your selected bag builds a clear message with SKUs, quantities, languages, and totals ready to send with a grown-up.
               </p>
             </div>
-            <div className="border-t-2 border-[#111827] pt-4">
-              <p className="font-mono text-xs font-semibold text-[#DC2626] tabular-nums">03</p>
-              <h3 className="mt-2 text-base font-bold text-[#111827]">
+            <div className="group rounded-2xl border border-[#E4E4E7] bg-[#FAFAFA] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#111827]/25 hover:bg-white hover:shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#111827] text-xs font-extrabold text-white">
+                  03
+                </span>
+                <Package className="h-5 w-5 text-[#111827]/70" aria-hidden="true" />
+              </div>
+              <h3 className="mt-4 text-base font-bold text-[#111827]">
                 Confirm &amp; Track Delivery
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[#52525B]">
@@ -56,6 +73,8 @@ export function Footer({ storeWhatsApp, onNavigate }: FooterProps) {
           </div>
         </div>
       </section>
+
+      <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-[#166534] via-[#DC2626] to-[#166534]" />
 
       <footer className="bg-[#F4F4F5] text-[#111827] border-t border-[#E4E4E7] pb-20 md:pb-0">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">

@@ -92,7 +92,14 @@ export function buildWhatsAppUrl(phoneDigits: string, message: string): string {
 function safeImageUrl(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();
-  if (trimmed.startsWith('/src/assets/images/')) return trimmed;
+  if (
+    trimmed.startsWith('./src/assets/images/') ||
+    trimmed.startsWith('./src/assets/covers/') ||
+    trimmed.startsWith('/src/assets/images/') ||
+    trimmed.startsWith('/src/assets/covers/')
+  ) {
+    return trimmed;
+  }
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : undefined;

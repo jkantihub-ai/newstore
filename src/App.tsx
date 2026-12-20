@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CartDrawer } from './components/CartDrawer';
 import { CatalogueSection } from './components/CatalogueSection';
 import { Footer } from './components/Footer';
+import { FunBannerStrip } from './components/FunBannerStrip';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -14,6 +15,7 @@ import {
   ComicItem,
   CustomerDetails,
   EditionFormat,
+  FranchiseId,
   LanguageOption,
 } from './types';
 import { DEFAULT_STORE_WHATSAPP } from './utils/whatsapp';
@@ -71,9 +73,21 @@ export default function App() {
   const [selectedComic, setSelectedComic] = useState<ComicItem | null>(null);
   const [isBagOpen, setIsBagOpen] = useState(false);
   const [activeFormatPreset, setActiveFormatPreset] = useState<EditionFormat | 'All'>('All');
+  const [activeFranchisePreset, setActiveFranchisePreset] = useState<FranchiseId | 'all'>('all');
   const [activeSection, setActiveSection] = useState<string>('top');
 
+  const isStaticPages = useMemo(() => {
+    const flag = import.meta.env.VITE_STATIC_PAGES === 'true';
+    const onGitHubPages =
+      typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io');
+    return flag || onGitHubPages;
+  }, []);
+
   const fetchCatalogue = useCallback(async () => {
+    if (isStaticPages) {
+      setLoadingCatalogue(false);
+      return;
+    }
     setLoadingCatalogue(true);
     try {
       const response = await fetch('/api/catalogue', { headers: { Accept: 'application/json' } });
@@ -89,10 +103,14 @@ export default function App() {
     } finally {
       setLoadingCatalogue(false);
     }
-  }, []);
+  }, [isStaticPages]);
 
   useEffect(() => {
     void fetchCatalogue();
+
+    if (isStaticPages) {
+      return;
+    }
 
     fetch('/api/config')
       .then((res) => (res.ok ? res.json() : null))
@@ -104,7 +122,7 @@ export default function App() {
       .catch(() => {
         // Ignore optional config failure
       });
-  }, [fetchCatalogue]);
+  }, [fetchCatalogue, isStaticPages]);
 
   useEffect(() => {
     try {
@@ -134,6 +152,12 @@ export default function App() {
     () => bagItems.reduce((sum, item) => sum + item.quantity, 0),
     [bagItems]
   );
+
+  const heroCounts = useMemo<Record<FranchiseId, number>>(() => {
+    const counts: Record<FranchiseId, number> = { phantom: 0, mandrake: 0, popeye: 0 };
+    for (const c of comics) counts[c.franchise] += 1;
+    return counts;
+  }, [comics]);
 
   const spotlightComics = useMemo<ComicItem[]>(() => {
     const phantom = comics.find((c) => c.franchise === 'phantom' && c.coverImage) ?? comics.find((c) => c.franchise === 'phantom');
@@ -231,9 +255,20 @@ export default function App() {
           onSelectComic={setSelectedComic}
           onBrowseCatalogue={() => {
             setActiveFormatPreset('All');
+            setActiveFranchisePreset('all');
             handleNavigate('catalogue');
           }}
           onExploreWorlds={() => handleNavigate('worlds')}
+        />
+
+        <FunBannerStrip
+          counts={heroCounts}
+          activeFranchise={activeFranchisePreset}
+          onPickHero={(hero) => {
+            setActiveFranchisePreset(hero);
+            setActiveFormatPreset('All');
+            handleNavigate('catalogue');
+          }}
         />
 
         <CatalogueSection
@@ -243,6 +278,8 @@ export default function App() {
           onQuickAdd={(comic, language) => handleAddToBag(comic, language, 1)}
           activeFormatPreset={activeFormatPreset}
           onFormatChange={setActiveFormatPreset}
+          activeFranchisePreset={activeFranchisePreset}
+          onFranchiseChange={setActiveFranchisePreset}
         />
 
         <WorldsExplorer

@@ -23,22 +23,38 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
   };
 
   return (
-    <section id="worlds" className="border-b border-[#E4E4E7] bg-[#F4F4F5] py-12 sm:py-16 lg:py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section
+      id="worlds"
+      className="relative overflow-hidden border-b border-[#E4E4E7] bg-[#F4F4F5] py-12 sm:py-16 lg:py-20"
+    >
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-6 -bottom-6 h-56 w-56 opacity-[0.07]"
+        viewBox="0 0 180 180"
+      >
+        <defs>
+          <pattern id="worlds-dots" width="14" height="14" patternUnits="userSpaceOnUse">
+            <circle cx="3" cy="3" r="2" fill="#111827" />
+          </pattern>
+        </defs>
+        <rect width="180" height="180" fill="url(#worlds-dots)" />
+      </svg>
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-[#DC2626]">
-              Featured Universes
+            <p className="text-xs font-bold tracking-wide text-[#DC2626]">
+              Meet the Heroes
             </p>
             <h2 className="mt-1.5 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">
-              Explore All Three Lineups
+              Explore Their Story Worlds
             </h2>
           </div>
 
           <div
             role="tablist"
-            aria-label="Choose comic universe"
-            className="flex flex-wrap items-center gap-1 rounded-lg bg-white p-1 border border-[#E4E4E7]"
+            aria-label="Choose comic hero"
+            className="flex flex-wrap items-center gap-1 rounded-xl bg-white p-1 border border-[#E4E4E7]"
           >
             {realms.map((realm) => {
               const isSelected = realm.id === activeRealm.id;
@@ -49,9 +65,9 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => handleRealmChange(realm.id)}
-                  className={`min-h-[38px] rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`min-h-[40px] rounded-lg px-4 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#111827] text-white'
+                      ? 'bg-[#DC2626] text-white'
                       : 'text-[#52525B] hover:text-[#111827]'
                   }`}
                 >
@@ -62,15 +78,15 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
           </div>
         </div>
 
-        <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-12 lg:gap-10">
+        <div key={activeRealm.id} className="mt-8 grid items-stretch gap-6 lg:grid-cols-12 lg:gap-10 animate-fade-up">
           <div className="lg:col-span-5">
-            <div className="relative aspect-[4/3] lg:aspect-auto lg:h-full w-full overflow-hidden rounded-lg bg-white p-2 shadow-sm border border-[#E4E4E7]">
-              <div className="relative h-full w-full overflow-hidden rounded-md">
+            <div className="group relative aspect-[4/3] lg:aspect-auto lg:h-full w-full overflow-hidden rounded-2xl bg-white p-2 shadow-sm border border-[#E4E4E7]">
+              <div className="relative h-full w-full overflow-hidden rounded-xl">
                 <img
                   src={activeRealm.coverImage}
                   alt={`${activeRealm.heroTitle} — ${activeRealm.name}`}
                   referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 text-white">
@@ -138,8 +154,8 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
             </div>
 
             <div className="border-t border-[#E4E4E7] pt-5">
-              <p className="text-xs font-semibold text-[#52525B] mb-3">
-                Featured Issues from {activeRealm.name}
+              <p className="text-xs font-bold text-[#52525B] mb-3">
+                Popular Comics from {activeRealm.name}
               </p>
               <div className="grid gap-3 sm:grid-cols-3">
                 {realmComics.map((comic) => (
@@ -147,10 +163,18 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
                     key={comic.id}
                     type="button"
                     onClick={() => onSelectComic(comic)}
-                    className="group flex items-center justify-between gap-2 rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2.5 text-left transition-colors hover:border-[#111827] cursor-pointer"
+                    className="group flex items-center gap-3 rounded-xl border border-[#E4E4E7] bg-white p-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-[#111827] hover:shadow-sm cursor-pointer"
                   >
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#111827] truncate group-hover:text-[#DC2626]">
+                    {comic.coverImage && (
+                      <img
+                        src={comic.coverImage}
+                        alt={comic.title}
+                        loading="lazy"
+                        className="h-14 w-10 shrink-0 rounded-md bg-[#FAFAFA] object-contain"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-[#111827] truncate group-hover:text-[#DC2626]">
                         {comic.title}
                       </p>
                       <p className="font-mono text-xs text-[#52525B] tabular-nums">

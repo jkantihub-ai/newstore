@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, LayoutGrid, List, Plus, Search, X } from 'lucide-react';
+import { Anchor, Check, LayoutGrid, List, Plus, Search, Shield, Sparkles, Wand2, X } from 'lucide-react';
 import {
   ComicItem,
   EditionFormat,
@@ -16,6 +16,8 @@ interface CatalogueSectionProps {
   onQuickAdd: (comic: ComicItem, language: LanguageOption) => void;
   activeFormatPreset: EditionFormat | 'All';
   onFormatChange: (format: EditionFormat | 'All') => void;
+  activeFranchisePreset?: FranchiseId | 'all';
+  onFranchiseChange?: (franchise: FranchiseId | 'all') => void;
 }
 
 type SortOption =
@@ -94,8 +96,18 @@ export function CatalogueSection({
   onQuickAdd,
   activeFormatPreset,
   onFormatChange,
+  activeFranchisePreset,
+  onFranchiseChange,
 }: CatalogueSectionProps) {
-  const [franchise, setFranchise] = useState<FranchiseId | 'all'>('all');
+  const [localFranchise, setLocalFranchise] = useState<FranchiseId | 'all'>('all');
+  const franchise = activeFranchisePreset ?? localFranchise;
+  const setFranchise = (next: FranchiseId | 'all') => {
+    if (onFranchiseChange) {
+      onFranchiseChange(next);
+    } else {
+      setLocalFranchise(next);
+    }
+  };
   const [language, setLanguage] = useState<LanguageOption | 'All'>('All');
   const [query, setQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('catalogue');
@@ -244,11 +256,17 @@ export function CatalogueSection({
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-[#DC2626]">
-              Licensed Print Editions
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#DC2626]">
+              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M10 1l2.2 5.4L18 7.5l-4.2 3.8 1.2 5.7L10 14.2 5 17l1.2-5.7L2 7.5l5.8-1.1z"
+                />
+              </svg>
+              <span>Pick a Hero &amp; Start Reading</span>
             </p>
             <h2 className="mt-1.5 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">
-              Official Comic Catalogue
+              Official Comic Store
             </h2>
           </div>
 
@@ -275,16 +293,20 @@ export function CatalogueSection({
                       setFranchise(f.id);
                       resetPagination();
                     }}
-                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-all active:scale-95 cursor-pointer ${
                       isActive
-                        ? 'bg-[#111827] text-white shadow-sm'
-                        : 'text-[#52525B] hover:text-[#111827]'
+                        ? 'bg-[#DC2626] text-white shadow-sm'
+                        : 'text-[#52525B] hover:bg-white hover:text-[#111827]'
                     }`}
                   >
+                    {f.id === 'all' && <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    {f.id === 'phantom' && <Shield className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    {f.id === 'mandrake' && <Wand2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    {f.id === 'popeye' && <Anchor className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                     <span>{f.label}</span>
                     <span
                       className={`font-mono text-[11px] tabular-nums ${
-                        isActive ? 'text-white/75' : 'text-[#71717A]'
+                        isActive ? 'text-white/85' : 'text-[#71717A]'
                       }`}
                     >
                       {franchiseCounts[f.id]}
@@ -469,27 +491,28 @@ export function CatalogueSection({
         ) : filteredComics.length === 0 ? (
           <div className="py-16 text-center">
             <p className="font-display text-xl font-bold text-[#111827]">
-              No matching editions found
+              Oops — no comics matched that!
             </p>
             <p className="mt-2 text-sm text-[#52525B]">
-              Try clearing your search or switching character, language, or format filters.
+              Try picking another hero, switching languages, or clearing your search.
             </p>
             <button
               type="button"
               onClick={handleResetAll}
-              className="mt-5 inline-flex min-h-[42px] items-center rounded-lg bg-[#111827] px-5 py-2 text-sm font-semibold text-white hover:bg-[#DC2626] cursor-pointer"
+              className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-[#DC2626] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#B91C1C] cursor-pointer"
             >
-              Show All {comics.length} Editions
+              Show All {comics.length} Comics
             </button>
           </div>
         ) : viewMode === 'list' ? (
           <div className="mt-6 divide-y divide-[#E4E4E7] rounded-xl border border-[#E4E4E7] bg-white">
-            {displayedComics.map((comic) => {
+            {displayedComics.map((comic, idx) => {
               const justAdded = recentlyAddedId === comic.id;
               return (
                 <article
                   key={comic.id}
-                  className="group flex items-center gap-3.5 p-3 sm:gap-5 sm:p-4 transition-colors hover:bg-[#FAFAFA]"
+                  style={{ animationDelay: `${Math.min(idx % PAGE_SIZE, 10) * 28}ms` }}
+                  className="group flex items-center gap-3.5 p-3 sm:gap-5 sm:p-4 animate-fade-up transition-colors hover:bg-[#FAFAFA]"
                 >
                   <button
                     type="button"
@@ -586,26 +609,30 @@ export function CatalogueSection({
             })}
           </div>
         ) : (
-          <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6">
-            {displayedComics.map((comic) => {
+          <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+            {displayedComics.map((comic, idx) => {
               const justAdded = recentlyAddedId === comic.id;
               return (
-                <article key={comic.id} className="group flex flex-col">
+                <article
+                  key={comic.id}
+                  style={{ animationDelay: `${Math.min(idx % PAGE_SIZE, 11) * 32}ms` }}
+                  className="group flex flex-col rounded-2xl border border-[#E4E4E7] bg-white p-2.5 sm:p-3 animate-fade-up transition-all duration-200 hover:-translate-y-1 hover:border-[#111827]/25 hover:shadow-md"
+                >
                   <button
                     type="button"
                     onClick={() => onSelectComic(comic)}
-                    className="relative w-full overflow-hidden rounded-lg bg-[#F4F4F5] p-2 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] cursor-pointer"
+                    className="relative w-full overflow-hidden rounded-xl bg-[#FAFAFA] p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] cursor-pointer"
                   >
                     <ComicCover comic={comic} />
                   </button>
 
-                  <div className="mt-2.5 flex flex-1 flex-col">
-                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-[#52525B]">
+                  <div className="mt-2.5 flex flex-1 flex-col px-0.5">
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-[#52525B]">
                       <span>{comic.languages.join(' · ')}</span>
                       {comic.highlightTag && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-semibold text-[#DC2626]">
+                          <span className="font-bold text-[#DC2626]">
                             {comic.highlightTag}
                           </span>
                         </>
@@ -622,8 +649,8 @@ export function CatalogueSection({
                       </h3>
                     </button>
 
-                    <div className="mt-auto flex items-center justify-between gap-2 pt-2.5 border-t border-[#E4E4E7]">
-                      <span className="font-mono text-sm font-semibold text-[#111827] tabular-nums">
+                    <div className="mt-auto flex items-center justify-between gap-2 pt-3 border-t border-[#F4F4F5]">
+                      <span className="font-mono text-sm sm:text-[15px] font-bold text-[#111827] tabular-nums">
                         {formatINR(comic.price)}
                       </span>
 
@@ -631,14 +658,29 @@ export function CatalogueSection({
                         type="button"
                         onClick={() => handleAdd(comic)}
                         aria-label={`Add ${comic.title} to bag`}
-                        className={`inline-flex min-h-[36px] min-w-[36px] items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                        className={`relative inline-flex min-h-[38px] items-center justify-center gap-1 rounded-xl px-3 text-xs font-bold whitespace-nowrap transition-transform active:scale-95 cursor-pointer ${
                           justAdded
-                            ? 'bg-[#15803D] text-white'
+                            ? 'bg-[#15803D] text-white animate-pop-in'
                             : 'bg-[#111827] text-white hover:bg-[#DC2626]'
                         }`}
                       >
+                        {justAdded && (
+                          <svg
+                            viewBox="0 0 40 40"
+                            className="animate-burst-pop absolute -inset-3 h-14 w-14 text-[#DC2626]"
+                            aria-hidden="true"
+                          >
+                            <circle cx="8" cy="8" r="2.5" fill="currentColor" />
+                            <circle cx="32" cy="8" r="2.5" fill="#166534" />
+                            <circle cx="6" cy="30" r="2" fill="#166534" />
+                            <circle cx="34" cy="30" r="2" fill="currentColor" />
+                          </svg>
+                        )}
                         {justAdded ? (
-                          <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <>
+                            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>Added!</span>
+                          </>
                         ) : (
                           <>
                             <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
