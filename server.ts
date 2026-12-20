@@ -96,14 +96,33 @@ function inferFranchise(title: string, categoryText = ''): { id: FranchiseId; la
   if (combined.includes('mandrake')) {
     return { id: 'mandrake', label: 'Mandrake the Magician', accent: '#BE123C', secondary: '#4C0519' };
   }
+  if (combined.includes('flash gordon')) {
+    return { id: 'flash-gordon', label: 'Flash Gordon', accent: '#1D4ED8', secondary: '#1E3A8A' };
+  }
+  if (combined.includes('rip kirby')) {
+    return { id: 'rip-kirby', label: 'Rip Kirby', accent: '#334155', secondary: '#0F172A' };
+  }
   if (combined.includes('popeye')) {
     return { id: 'popeye', label: 'Popeye', accent: '#0369A1', secondary: '#0C4A6E' };
+  }
+  if (combined.includes('simpson')) {
+    return { id: 'simpsons', label: 'The Simpsons', accent: '#B45309', secondary: '#78350F' };
+  }
+  if (combined.includes('unwanted') || combined.includes('horror tales') || combined.includes('ghost planet')) {
+    return { id: 'shakti-imprints', label: 'Shakti Imprints', accent: '#C2410C', secondary: '#7C2D12' };
+  }
+  if (combined.includes('t-shirt') || combined.includes('standee')) {
+    return { id: 'merchandise', label: 'Merchandise', accent: '#BE185D', secondary: '#831843' };
+  }
+  if (combined.includes('illustrated')) {
+    return { id: 'illustrated-stories', label: 'Illustrated Stories', accent: '#92400E', secondary: '#451A03' };
   }
   return { id: 'phantom', label: 'The Phantom', accent: '#5B21B6', secondary: '#2E1065' };
 }
 
 function inferFormat(title: string, rawFormat = ''): EditionFormat {
   const combined = `${title} ${rawFormat}`.toLowerCase();
+  if (combined.includes('t-shirt') || combined.includes('standee') || combined.includes('merch')) return 'Merchandise';
   if (combined.includes('box')) return 'Box Set';
   if (combined.includes('combo') || combined.includes('bundle') || combined.includes('pack')) return 'Combo Pack';
   if (combined.includes('saga') || combined.includes('special') || combined.includes('graphic novel')) return 'Special Graphic Novel';

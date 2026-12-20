@@ -154,7 +154,17 @@ export default function App() {
   );
 
   const heroCounts = useMemo<Record<FranchiseId, number>>(() => {
-    const counts: Record<FranchiseId, number> = { phantom: 0, mandrake: 0, popeye: 0 };
+    const counts: Record<FranchiseId, number> = {
+      phantom: 0,
+      mandrake: 0,
+      'flash-gordon': 0,
+      'rip-kirby': 0,
+      popeye: 0,
+      simpsons: 0,
+      'shakti-imprints': 0,
+      'illustrated-stories': 0,
+      merchandise: 0,
+    };
     for (const c of comics) counts[c.franchise] += 1;
     return counts;
   }, [comics]);

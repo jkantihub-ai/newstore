@@ -1,5 +1,21 @@
 import { useMemo, useState } from 'react';
-import { Anchor, Check, LayoutGrid, List, Plus, Search, Shield, Sparkles, Wand2, X } from 'lucide-react';
+import {
+  Anchor,
+  BookOpen,
+  Check,
+  Flame,
+  LayoutGrid,
+  List,
+  Plus,
+  Rocket,
+  Search,
+  Shield,
+  Shirt,
+  Smile,
+  Sparkles,
+  Wand2,
+  X,
+} from 'lucide-react';
 import {
   ComicItem,
   EditionFormat,
@@ -8,6 +24,7 @@ import {
 } from '../types';
 import { formatINR } from '../utils/whatsapp';
 import { ComicCover } from './ComicCover';
+import { ScrollReveal } from './ScrollReveal';
 
 interface CatalogueSectionProps {
   comics: ComicItem[];
@@ -32,7 +49,13 @@ type ViewMode = 'grid' | 'list';
 const FRANCHISE_ORDER: Record<FranchiseId, number> = {
   phantom: 0,
   mandrake: 1,
-  popeye: 2,
+  'flash-gordon': 2,
+  'rip-kirby': 3,
+  popeye: 4,
+  simpsons: 5,
+  'shakti-imprints': 6,
+  'illustrated-stories': 7,
+  merchandise: 8,
 };
 
 const LANGUAGE_ORDER: Record<LanguageOption, number> = {
@@ -72,10 +95,16 @@ function getNumericIssue(comic: ComicItem): number | null {
 }
 
 const FRANCHISE_FILTERS: Array<{ id: FranchiseId | 'all'; label: string }> = [
-  { id: 'all', label: 'All Titles' },
+  { id: 'all', label: 'All Items' },
   { id: 'phantom', label: 'The Phantom' },
   { id: 'mandrake', label: 'Mandrake' },
+  { id: 'flash-gordon', label: 'Flash Gordon' },
+  { id: 'rip-kirby', label: 'Rip Kirby' },
   { id: 'popeye', label: 'Popeye' },
+  { id: 'simpsons', label: 'The Simpsons' },
+  { id: 'shakti-imprints', label: 'Shakti Imprints' },
+  { id: 'illustrated-stories', label: 'Illustrated Stories' },
+  { id: 'merchandise', label: 'Merchandise' },
 ];
 
 const ALL_FORMATS: Array<EditionFormat | 'All'> = [
@@ -84,6 +113,7 @@ const ALL_FORMATS: Array<EditionFormat | 'All'> = [
   'Special Graphic Novel',
   'Combo Pack',
   'Box Set',
+  'Merchandise',
 ];
 
 const LANGUAGE_FILTERS: Array<LanguageOption | 'All'> = ['All', 'English', 'Hindi', 'Bengali'];
@@ -121,7 +151,13 @@ export function CatalogueSection({
       all: comics.length,
       phantom: 0,
       mandrake: 0,
+      'flash-gordon': 0,
+      'rip-kirby': 0,
       popeye: 0,
+      simpsons: 0,
+      'shakti-imprints': 0,
+      'illustrated-stories': 0,
+      merchandise: 0,
     };
     for (const item of comics) {
       counts[item.franchise] += 1;
@@ -254,10 +290,10 @@ export function CatalogueSection({
   return (
     <section id="catalogue" className="border-b border-[#E4E4E7] bg-white py-12 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <ScrollReveal className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#DC2626]">
-              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0 animate-starburst-spin" aria-hidden="true">
                 <path
                   fill="currentColor"
                   d="M10 1l2.2 5.4L18 7.5l-4.2 3.8 1.2 5.7L10 14.2 5 17l1.2-5.7L2 7.5l5.8-1.1z"
@@ -270,10 +306,10 @@ export function CatalogueSection({
             </h2>
           </div>
 
-          <p className="text-xs font-medium text-[#52525B] tabular-nums">
+          <p key={filteredComics.length} className="text-xs font-semibold text-[#52525B] tabular-nums animate-pop-in">
             Showing {displayedComics.length} of {filteredComics.length} editions
           </p>
-        </div>
+        </ScrollReveal>
 
         {/* Search + Character Tabs */}
         <div className="mt-6 space-y-4 border-y border-[#E4E4E7] py-4">
@@ -302,7 +338,13 @@ export function CatalogueSection({
                     {f.id === 'all' && <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                     {f.id === 'phantom' && <Shield className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                     {f.id === 'mandrake' && <Wand2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    {f.id === 'flash-gordon' && <Rocket className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    {f.id === 'rip-kirby' && <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                     {f.id === 'popeye' && <Anchor className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    {f.id === 'simpsons' && <Smile className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    {f.id === 'shakti-imprints' && <Flame className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    {f.id === 'illustrated-stories' && <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    {f.id === 'merchandise' && <Shirt className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                     <span>{f.label}</span>
                     <span
                       className={`font-mono text-[11px] tabular-nums ${
@@ -585,16 +627,28 @@ export function CatalogueSection({
                       type="button"
                       onClick={() => handleAdd(comic)}
                       aria-label={`Add ${comic.title} to bag`}
-                      className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      className={`relative inline-flex min-h-[38px] min-w-[38px] items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 text-xs font-bold whitespace-nowrap transition-transform active:scale-95 cursor-pointer ${
                         justAdded
-                          ? 'bg-[#15803D] text-white'
+                          ? 'bg-[#15803D] text-white animate-pop-in'
                           : 'bg-[#111827] text-white hover:bg-[#DC2626]'
                       }`}
                     >
+                      {justAdded && (
+                        <svg
+                          viewBox="0 0 40 40"
+                          className="animate-burst-pop absolute -inset-3 h-14 w-14 text-[#DC2626]"
+                          aria-hidden="true"
+                        >
+                          <circle cx="8" cy="8" r="2.5" fill="currentColor" />
+                          <circle cx="32" cy="8" r="2.5" fill="#166534" />
+                          <circle cx="6" cy="30" r="2" fill="#166534" />
+                          <circle cx="34" cy="30" r="2" fill="currentColor" />
+                        </svg>
+                      )}
                       {justAdded ? (
                         <>
                           <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <span className="hidden sm:inline">Added</span>
+                          <span className="hidden sm:inline">Added!</span>
                         </>
                       ) : (
                         <>
@@ -701,14 +755,14 @@ export function CatalogueSection({
             <button
               type="button"
               onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-              className="inline-flex min-h-[44px] items-center rounded-lg bg-[#111827] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#DC2626] cursor-pointer"
+              className="btn-shine inline-flex min-h-[44px] items-center rounded-xl bg-[#111827] px-6 py-2.5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#DC2626] active:scale-95 cursor-pointer"
             >
               Show {Math.min(PAGE_SIZE, remainingCount)} More
             </button>
             <button
               type="button"
               onClick={() => setVisibleCount(filteredComics.length)}
-              className="inline-flex min-h-[44px] items-center rounded-lg border border-[#D4D4D8] bg-white px-5 py-2.5 text-sm font-semibold text-[#111827] transition-colors hover:border-[#111827] cursor-pointer"
+              className="inline-flex min-h-[44px] items-center rounded-xl border-2 border-[#D4D4D8] bg-white px-5 py-2.5 text-sm font-bold text-[#111827] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#111827] active:scale-95 cursor-pointer"
             >
               Show All ({filteredComics.length})
             </button>

@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { FranchiseId } from '../types';
 
 interface FunBannerStripProps {
-  counts: Record<FranchiseId, number>;
+  counts: Partial<Record<FranchiseId, number>>;
   activeFranchise: FranchiseId | 'all';
   onPickHero: (hero: FranchiseId) => void;
 }
@@ -90,13 +90,23 @@ function HeroArtwork({ id }: { id: FranchiseId }) {
   );
 }
 
+const MARQUEE_ITEMS = [
+  'store.lyfexdigital.com',
+  '218 Products · 9 Collections',
+  'Phantom · Mandrake · Flash Gordon · Rip Kirby · Popeye',
+  'The Simpsons · Illustrated Stories · Shakti Imprints · Merch',
+  'English · Hindi · Bengali',
+  'Free Shipping Above ₹999',
+  'Merry Christmas & Happy New Year 2027',
+];
+
 export function FunBannerStrip({ counts, activeFranchise, onPickHero }: FunBannerStripProps) {
   return (
     <section
       aria-label="Choose your comic hero"
-      className="relative border-b border-[#E4E4E7] bg-white py-6 sm:py-8"
+      className="relative overflow-hidden border-b border-[#E4E4E7] bg-white"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div className="grid gap-3.5 sm:grid-cols-3 sm:gap-5">
           {HERO_CARDS.map((card, idx) => {
             const isActive = activeFranchise === card.id;
@@ -105,21 +115,23 @@ export function FunBannerStrip({ counts, activeFranchise, onPickHero }: FunBanne
                 key={card.id}
                 type="button"
                 onClick={() => onPickHero(card.id)}
-                style={{ animationDelay: `${idx * 80}ms` }}
-                className={`group flex items-center gap-4 rounded-2xl border-2 p-4 text-left animate-fade-up transition-all duration-200 hover:-translate-y-1 hover:shadow-md active:scale-[0.98] cursor-pointer ${
+                style={{ animationDelay: `${idx * 90}ms` }}
+                className={`group flex items-center gap-4 rounded-2xl border-2 p-4 text-left animate-fade-up transition-all duration-200 hover:-translate-y-1.5 hover:shadow-lg active:scale-[0.98] cursor-pointer ${
                   isActive
                     ? 'border-[#111827] bg-white shadow-md ring-2 ring-[#111827]/10'
                     : `border-[#E4E4E7] ${card.accentBg} ${card.accentBorder}`
                 }`}
               >
-                <HeroArtwork id={card.id} />
+                <div className="animate-float-slow" style={{ animationDelay: `${idx * 0.6}s` }}>
+                  <HeroArtwork id={card.id} />
+                </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="font-display text-lg font-extrabold text-[#111827] truncate">
                       {card.title}
                     </h2>
                     <ArrowRight
-                      className="h-4 w-4 shrink-0 text-[#52525B] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#DC2626]"
+                      className="h-4 w-4 shrink-0 text-[#52525B] transition-transform duration-200 group-hover:translate-x-1.5 group-hover:text-[#DC2626]"
                       aria-hidden="true"
                     />
                   </div>
@@ -130,12 +142,40 @@ export function FunBannerStrip({ counts, activeFranchise, onPickHero }: FunBanne
                     className="mt-2 inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-bold text-white tabular-nums"
                     style={{ backgroundColor: card.badgeColor }}
                   >
-                    {counts[card.id]} {card.countSuffix}
+                    {counts[card.id] ?? 0} {card.countSuffix}
                   </p>
                 </div>
               </button>
             );
           })}
+        </div>
+      </div>
+
+      {/* Smooth infinite comic marquee ticker (pauses on hover) */}
+      <div
+        aria-hidden="true"
+        className="marquee-wrapper overflow-hidden border-t border-[#E4E4E7] bg-[#111827] py-2.5 text-white"
+      >
+        <div className="animate-marquee items-center">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((text, idx) => (
+            <span
+              key={idx}
+              className="mx-6 inline-flex items-center gap-3 whitespace-nowrap font-display text-xs sm:text-sm font-bold tracking-wide"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                className={`h-3.5 w-3.5 shrink-0 ${
+                  idx % 2 === 0 ? 'text-[#DC2626]' : 'text-[#4ADE80]'
+                }`}
+              >
+                <path
+                  fill="currentColor"
+                  d="M8 0l2 5.5L16 8l-6 2.5L8 16l-2-5.5L0 8l6-2.5z"
+                />
+              </svg>
+              <span>{text}</span>
+            </span>
+          ))}
         </div>
       </div>
     </section>

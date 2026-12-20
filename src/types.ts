@@ -1,6 +1,20 @@
-export type FranchiseId = 'phantom' | 'mandrake' | 'popeye';
+export type FranchiseId =
+  | 'phantom'
+  | 'mandrake'
+  | 'flash-gordon'
+  | 'rip-kirby'
+  | 'popeye'
+  | 'simpsons'
+  | 'shakti-imprints'
+  | 'illustrated-stories'
+  | 'merchandise';
 
-export type EditionFormat = 'Single Issue' | 'Special Graphic Novel' | 'Combo Pack' | 'Box Set';
+export type EditionFormat =
+  | 'Single Issue'
+  | 'Special Graphic Novel'
+  | 'Combo Pack'
+  | 'Box Set'
+  | 'Merchandise';
 
 export type LanguageOption = 'English' | 'Hindi' | 'Bengali';
 

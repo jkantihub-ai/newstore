@@ -30,7 +30,7 @@ export function buildSingleItemWhatsAppMessage(
   const grandTotal = lineTotal + shipping;
 
   return [
-    'Hello Lyfex Comics! Order via WhatsApp:',
+    'Hello store.lyfexdigital.com! Order via WhatsApp:',
     '',
     `• ${title} (${language})`,
     `  SKU: ${sku} | Qty: ${quantity} × ${formatINR(unitPrice)} = ${formatINR(lineTotal)}`,
@@ -49,7 +49,7 @@ export function buildCartWhatsAppMessage(items: CartItem[], customer: CustomerDe
   const grandTotal = subtotal + shipping;
 
   const lines: string[] = [
-    'Hello Lyfex Comics! New Order via WhatsApp:',
+    'Hello store.lyfexdigital.com! New Order via WhatsApp:',
     '',
     'Selected Items:',
     ...items.map(
@@ -142,20 +142,47 @@ export function parseImportedCatalogueJson(rawJson: string): { items: ComicItem[
         franchiseLabel = 'Mandrake the Magician';
         accentHex = '#BE123C';
         secondaryHex = '#4C0519';
+      } else if (lower.includes('flash gordon')) {
+        franchise = 'flash-gordon';
+        franchiseLabel = 'Flash Gordon';
+        accentHex = '#1D4ED8';
+        secondaryHex = '#1E3A8A';
+      } else if (lower.includes('rip kirby')) {
+        franchise = 'rip-kirby';
+        franchiseLabel = 'Rip Kirby';
+        accentHex = '#334155';
+        secondaryHex = '#0F172A';
       } else if (lower.includes('popeye')) {
         franchise = 'popeye';
         franchiseLabel = 'Popeye';
         accentHex = '#0369A1';
         secondaryHex = '#0C4A6E';
+      } else if (lower.includes('simpson')) {
+        franchise = 'simpsons';
+        franchiseLabel = 'The Simpsons';
+        accentHex = '#B45309';
+        secondaryHex = '#78350F';
+      } else if (lower.includes('t-shirt') || lower.includes('standee')) {
+        franchise = 'merchandise';
+        franchiseLabel = 'Merchandise';
+        accentHex = '#BE185D';
+        secondaryHex = '#831843';
+      } else if (lower.includes('illustrated')) {
+        franchise = 'illustrated-stories';
+        franchiseLabel = 'Illustrated Stories';
+        accentHex = '#92400E';
+        secondaryHex = '#451A03';
       }
 
-      const format: EditionFormat = lower.includes('box')
-        ? 'Box Set'
-        : lower.includes('combo') || lower.includes('pack')
-          ? 'Combo Pack'
-          : lower.includes('special') || lower.includes('saga')
-            ? 'Special Graphic Novel'
-            : 'Single Issue';
+      const format: EditionFormat = lower.includes('t-shirt') || lower.includes('standee')
+        ? 'Merchandise'
+        : lower.includes('box')
+          ? 'Box Set'
+          : lower.includes('combo') || lower.includes('pack')
+            ? 'Combo Pack'
+            : lower.includes('special') || lower.includes('saga')
+              ? 'Special Graphic Novel'
+              : 'Single Issue';
 
       const priceNum = Number(String(obj.price ?? 249).replace(/[^\d.]/g, ''));
       const price = Number.isFinite(priceNum) && priceNum > 0 ? Math.round(priceNum) : 249;

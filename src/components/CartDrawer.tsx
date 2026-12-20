@@ -76,12 +76,12 @@ export function CartDrawer({
       aria-label="Shopping Bag and WhatsApp Checkout"
     >
       <div
-        className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+        className="animate-backdrop-fade absolute inset-0 bg-black/45 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#E4E4E7] bg-white shadow-2xl">
+      <aside className="animate-drawer-in relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#E4E4E7] bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#E4E4E7] px-5 py-4">
           <div>
             <h2 className="font-display text-xl font-bold text-[#111827]">
@@ -109,9 +109,9 @@ export function CartDrawer({
               </span>
               <span className="font-mono text-[#52525B] tabular-nums">{progressPct}%</span>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E4E4E7]">
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E4E4E7]">
               <div
-                className="h-full bg-[#15803D] transition-all duration-300"
+                className="progress-stripe h-full bg-[#15803D] transition-all duration-500 ease-out"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -120,7 +120,18 @@ export function CartDrawer({
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
           {items.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center py-12 text-center">
+            <div className="flex h-full flex-col items-center justify-center py-12 text-center animate-fade-up">
+              <svg
+                viewBox="0 0 80 80"
+                className="animate-float-slow mb-4 h-20 w-20 text-[#DC2626]"
+                aria-hidden="true"
+              >
+                <rect x="16" y="24" width="48" height="42" rx="10" fill="#FEF2F2" stroke="currentColor" strokeWidth="3" />
+                <path d="M29 24v-4a11 11 0 0122 0v4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                <circle cx="33" cy="43" r="2.5" fill="#111827" />
+                <circle cx="47" cy="43" r="2.5" fill="#111827" />
+                <path d="M33 52q7 6 14 0" fill="none" stroke="#111827" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
               <p className="font-display text-xl font-bold text-[#111827]">
                 Your bag is empty
               </p>
@@ -130,7 +141,7 @@ export function CartDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-6 inline-flex min-h-[44px] items-center rounded-lg bg-[#DC2626] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#B91C1C] cursor-pointer"
+                className="btn-shine mt-6 inline-flex min-h-[44px] items-center rounded-xl bg-[#DC2626] px-5 py-2.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5 hover:bg-[#B91C1C] active:scale-95 cursor-pointer"
               >
                 Browse Comics
               </button>
@@ -138,8 +149,12 @@ export function CartDrawer({
           ) : (
             <div className="space-y-6">
               <ul className="divide-y divide-[#E4E4E7] border-b border-[#E4E4E7]">
-                {items.map((item) => (
-                  <li key={`${item.comicId}-${item.language}`} className="flex gap-3.5 py-4 first:pt-0">
+                {items.map((item, idx) => (
+                  <li
+                    key={`${item.comicId}-${item.language}`}
+                    style={{ animationDelay: `${idx * 45}ms` }}
+                    className="animate-fade-up flex gap-3.5 py-4 first:pt-0"
+                  >
                     <div
                       className="h-20 w-14 shrink-0 overflow-hidden rounded-md border border-[#E4E4E7]"
                       style={{ backgroundColor: item.accentHex }}
@@ -188,7 +203,7 @@ export function CartDrawer({
                           >
                             <Minus className="h-3 w-3" />
                           </button>
-                          <span className="w-8 text-center font-mono text-xs font-semibold text-[#111827] tabular-nums">
+                          <span key={item.quantity} className="w-8 text-center font-mono text-xs font-bold text-[#111827] tabular-nums animate-pop-in">
                             {item.quantity}
                           </span>
                           <button
@@ -302,7 +317,7 @@ export function CartDrawer({
                   />
                 </button>
                 {showPreview && (
-                  <pre className="whitespace-pre-wrap rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3 font-mono text-[11px] leading-relaxed text-[#111827]">
+                  <pre className="animate-fade-up whitespace-pre-wrap rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3 font-mono text-[11px] leading-relaxed text-[#111827]">
                     {orderMessage}
                   </pre>
                 )}
@@ -346,7 +361,7 @@ export function CartDrawer({
               </div>
               <div className="flex justify-between border-t border-[#E4E4E7] pt-2 text-base font-bold text-[#111827]">
                 <span>Estimated Total</span>
-                <span className="font-mono tabular-nums">{formatINR(grandTotal)}</span>
+                <span key={grandTotal} className="font-mono tabular-nums animate-pop-in">{formatINR(grandTotal)}</span>
               </div>
             </div>
 
@@ -355,7 +370,7 @@ export function CartDrawer({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#15803D] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#166534]"
+                className="btn-shine inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#15803D] px-4 py-3 text-sm font-bold text-white transition-all hover:bg-[#166534] active:scale-95"
               >
                 <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Order via WhatsApp</span>

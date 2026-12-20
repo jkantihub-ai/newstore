@@ -37,7 +37,12 @@ export function MobileBottomNav({
                 isActive ? 'text-[#DC2626]' : 'text-[#52525B] hover:text-[#111827]'
               }`}
             >
-              <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+              <Icon
+                key={isActive ? 'active' : 'idle'}
+                className={`h-[19px] w-[19px] ${isActive ? 'animate-pop-in' : ''}`}
+                strokeWidth={isActive ? 2.25 : 1.75}
+                aria-hidden="true"
+              />
               <span className="whitespace-nowrap">{tab.label}</span>
             </button>
           );
@@ -47,12 +52,15 @@ export function MobileBottomNav({
           type="button"
           onClick={onOpenBag}
           aria-label={`Open bag with ${bagCount} items`}
-          className="relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#111827] cursor-pointer"
+          className="relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#111827] transition-transform active:scale-90 cursor-pointer"
         >
           <div className="relative">
             <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.9} aria-hidden="true" />
             {bagCount > 0 && (
-              <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#DC2626] px-1 font-mono text-[10px] font-semibold text-white tabular-nums">
+              <span
+                key={bagCount}
+                className="animate-pop-in absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#DC2626] px-1 font-mono text-[10px] font-semibold text-white tabular-nums"
+              >
                 {bagCount}
               </span>
             )}

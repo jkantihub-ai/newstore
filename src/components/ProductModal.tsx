@@ -79,12 +79,12 @@ export function ProductModal({
       aria-labelledby="product-modal-title"
     >
       <div
-        className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+        className="animate-backdrop-fade absolute inset-0 bg-black/45 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <div className="relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl border border-[#E4E4E7] bg-white shadow-2xl sm:rounded-2xl">
+      <div className="animate-modal-pop relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl border border-[#E4E4E7] bg-white shadow-2xl sm:rounded-2xl">
         <div className="flex justify-center pt-3 sm:hidden">
           <div className="h-1 w-10 rounded-full bg-[#D4D4D8]" />
         </div>
@@ -101,7 +101,7 @@ export function ProductModal({
         <div className="overflow-y-auto p-5 sm:p-8">
           <div className="grid gap-6 sm:grid-cols-12 sm:gap-8">
             <div className="mx-auto w-full max-w-[220px] sm:col-span-5 sm:max-w-none">
-              <div className="rounded-lg bg-[#F4F4F5] p-3">
+              <div className="animate-float-slow rounded-2xl border border-[#E4E4E7] bg-[#FAFAFA] p-3 shadow-md">
                 <ComicCover comic={comic} priority />
               </div>
             </div>
@@ -204,7 +204,7 @@ export function ProductModal({
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
-                  <span className="w-10 text-center font-mono text-sm font-semibold text-[#111827] tabular-nums">
+                  <span key={quantity} className="w-10 text-center font-mono text-sm font-bold text-[#111827] tabular-nums animate-pop-in">
                     {quantity}
                   </span>
                   <button
@@ -222,16 +222,16 @@ export function ProductModal({
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className={`inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-colors cursor-pointer ${
+                  className={`btn-shine inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-all active:scale-95 cursor-pointer ${
                     addedFeedback
-                      ? 'bg-[#15803D] text-white'
+                      ? 'bg-[#15803D] text-white animate-pop-in'
                       : 'bg-[#111827] text-white hover:bg-[#DC2626]'
                   }`}
                 >
                   {addedFeedback ? (
                     <>
                       <Check className="h-4 w-4" aria-hidden="true" />
-                      <span>Added to Bag</span>
+                      <span>Added to Bag!</span>
                     </>
                   ) : (
                     <>
@@ -246,7 +246,7 @@ export function ProductModal({
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#15803D] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#166534]"
+                    className="btn-shine inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#15803D] px-4 py-3 text-sm font-bold text-white transition-all hover:bg-[#166534] active:scale-95"
                   >
                     <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Order via WhatsApp</span>

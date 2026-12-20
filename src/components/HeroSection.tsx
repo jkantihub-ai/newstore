@@ -3,6 +3,7 @@ import { ArrowRight, MessageCircle, Snowflake, Sparkles, X } from 'lucide-react'
 import { ComicItem } from '../types';
 import { formatINR } from '../utils/whatsapp';
 import { ComicCover } from './ComicCover';
+import { LyfexLogo } from './LyfexLogo';
 
 interface HeroSectionProps {
   spotlightComics: ComicItem[];
@@ -151,16 +152,16 @@ export function HeroSection({
       : 'Merry Christmas & Happy New Year 2027 · Free shipping above ₹999';
 
   const eyebrowText = isChristmas
-    ? 'Christmas Gift Edition · Official Flagship Store'
+    ? 'store.lyfexdigital.com · Christmas Gift Edition'
     : isNewYear
-      ? 'New Year 2027 Edition · Official Flagship Store'
-      : 'Christmas & New Year 2027 · Official Flagship Store';
+      ? 'store.lyfexdigital.com · New Year 2027 Edition'
+      : 'store.lyfexdigital.com · Christmas & New Year 2027';
 
   const headlineText = isChristmas
-    ? 'Gift Phantom, Mandrake & Popeye this Christmas.'
+    ? 'Gift Phantom, Mandrake, Flash Gordon & more.'
     : isNewYear
-      ? 'Start 2027 with Phantom, Mandrake & Popeye.'
-      : 'Celebrate Christmas & 2027 with Phantom, Mandrake & Popeye.';
+      ? 'Start 2027 with 218 comics, boxes & gifts.'
+      : '218 Comics, Storybooks, Box Sets & Gifts.';
 
   const accentTextClass = isChristmas ? 'text-[#166534]' : 'text-[#DC2626]';
   const primaryBtnClass = isChristmas
@@ -334,6 +335,13 @@ export function HeroSection({
       <div className="relative z-10 mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-6 animate-fade-up">
+            <div className="mb-4 inline-flex items-center rounded-2xl border border-[#E4E4E7] bg-white/90 px-3.5 py-2 shadow-sm">
+              <LyfexLogo
+                variant={isChristmas ? 'forest' : isNewYear ? 'sunset' : 'brand'}
+                size="sm"
+              />
+            </div>
+
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <p className={`inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide ${accentTextClass}`}>
                 {isChristmas ? (
@@ -350,23 +358,23 @@ export function HeroSection({
             </h1>
 
             <p className="mt-4 max-w-xl text-base sm:text-[17px] leading-relaxed text-[#52525B]">
-              Fun comic adventures, specials, and collector boxes starring Phantom, Mandrake &amp; Popeye in English, Hindi, and Bengali. Easy prepaid ordering on WhatsApp with a grown-up.
+              Shop The Phantom, Mandrake, Flash Gordon, Rip Kirby, Popeye, The Simpsons, Shakti Imprints, Illustrated Stories &amp; Merchandise in English, Hindi, and Bengali. Easy prepaid ordering on WhatsApp.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
                 onClick={onBrowseCatalogue}
-                className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white whitespace-nowrap shadow-sm transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer ${primaryBtnClass}`}
+                className={`btn-shine group inline-flex min-h-[48px] items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white whitespace-nowrap shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer ${primaryBtnClass}`}
               >
                 <span>Browse Comics</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
                 onClick={onExploreWorlds}
-                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border-2 border-[#E4E4E7] bg-white px-5 py-3 text-sm font-bold text-[#111827] whitespace-nowrap transition-colors hover:border-[#111827] active:scale-95 cursor-pointer"
+                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border-2 border-[#E4E4E7] bg-white px-5 py-3 text-sm font-bold text-[#111827] whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5 hover:border-[#111827] hover:shadow-sm active:scale-95 cursor-pointer"
               >
                 <span>Meet the Heroes</span>
               </button>
@@ -440,7 +448,7 @@ export function HeroSection({
                       isChristmas ? 'bg-[#166534]' : 'bg-[#DC2626]'
                     }`}
                   >
-                    <span>{isChristmas ? 'Great Gifts!' : '96 Comics!'}</span>
+                    <span>{isChristmas ? 'Great Gifts!' : '218 Products!'}</span>
                     <span
                       className={`absolute -bottom-[7px] left-5 h-3 w-3 rotate-45 border-r-2 border-b-2 border-[#111827] ${
                         isChristmas ? 'bg-[#166534]' : 'bg-[#DC2626]'

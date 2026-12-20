@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { ComicItem, FranchiseId, WorldRealm } from '../types';
 import { formatINR } from '../utils/whatsapp';
+import { ScrollReveal } from './ScrollReveal';
 
 interface WorldsExplorerProps {
   realms: WorldRealm[];
@@ -41,7 +42,7 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
       </svg>
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <ScrollReveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-bold tracking-wide text-[#DC2626]">
               Meet the Heroes
@@ -76,7 +77,7 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
               );
             })}
           </div>
-        </div>
+        </ScrollReveal>
 
         <div key={activeRealm.id} className="mt-8 grid items-stretch gap-6 lg:grid-cols-12 lg:gap-10 animate-fade-up">
           <div className="lg:col-span-5">
@@ -139,7 +140,7 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
                   })}
                 </div>
 
-                <div className="mt-4 border-t border-[#E4E4E7] pt-4">
+                <div key={activeScene.id} className="mt-4 border-t border-[#E4E4E7] pt-4 animate-fade-up">
                   <p className="text-xs font-medium text-[#52525B]">{activeScene.setting}</p>
                   <p className="mt-1 text-sm leading-relaxed text-[#111827]">
                     {activeScene.caption}
