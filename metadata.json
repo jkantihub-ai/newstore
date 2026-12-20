@@ -1,0 +1,6 @@
+{
+  "name": "Lyfex Comics — Official Phantom, Mandrake & Popeye Store",
+  "description": "Flagship mobile-friendly comic book store for licensed editions of The Phantom, Mandrake the Magician, and Popeye in English, Hindi, and Bengali with direct WhatsApp ordering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

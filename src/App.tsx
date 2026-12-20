@@ -1,0 +1,311 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { CartDrawer } from './components/CartDrawer';
+import { CatalogueSection } from './components/CatalogueSection';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { HeroSection } from './components/HeroSection';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { ProductModal } from './components/ProductModal';
+import { WorldsExplorer } from './components/WorldsExplorer';
+import { COMIC_CATALOGUE, WORLD_REALMS } from './data/catalogue';
+import {
+  CartItem,
+  CatalogueApiResponse,
+  CatalogueSourceType,
+  ComicItem,
+  CustomerDetails,
+  EditionFormat,
+  LanguageOption,
+} from './types';
+import { DEFAULT_STORE_WHATSAPP } from './utils/whatsapp';
+
+const CART_STORAGE_KEY = 'lyfex_comics_bag_v1';
+const CUSTOMER_STORAGE_KEY = 'lyfex_comics_customer_v1';
+const WHATSAPP_STORAGE_KEY = 'lyfex_comics_whatsapp_v1';
+
+const DEFAULT_CUSTOMER: CustomerDetails = {
+  fullName: '',
+  phone: '',
+  city: '',
+  pinCode: '',
+  paymentMethod: 'UPI',
+  note: '',
+};
+
+function readJsonStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export default function App() {
+  const [comics, setComics] = useState<ComicItem[]>(COMIC_CATALOGUE);
+  const [catalogueSource, setCatalogueSource] = useState<CatalogueSourceType>('snapshot');
+  const [catalogueNotice, setCatalogueNotice] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [loadingCatalogue, setLoadingCatalogue] = useState<boolean>(true);
+
+  const [bagItems, setBagItems] = useState<CartItem[]>(() =>
+    readJsonStorage<CartItem[]>(CART_STORAGE_KEY, [])
+  );
+  const [customer, setCustomer] = useState<CustomerDetails>(() => {
+    const saved = readJsonStorage<Partial<CustomerDetails>>(CUSTOMER_STORAGE_KEY, DEFAULT_CUSTOMER);
+    const validMethod = saved.paymentMethod === 'Bank Transfer' ? 'Bank Transfer' : 'UPI';
+    return {
+      fullName: typeof saved.fullName === 'string' ? saved.fullName : '',
+      phone: typeof saved.phone === 'string' ? saved.phone : '',
+      city: typeof saved.city === 'string' ? saved.city : '',
+      pinCode: typeof saved.pinCode === 'string' ? saved.pinCode : '',
+      paymentMethod: validMethod,
+      note: typeof saved.note === 'string' ? saved.note : '',
+    };
+  });
+  const [storeWhatsApp, setStoreWhatsApp] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(WHATSAPP_STORAGE_KEY) || DEFAULT_STORE_WHATSAPP;
+    } catch {
+      return DEFAULT_STORE_WHATSAPP;
+    }
+  });
+
+  const [selectedComic, setSelectedComic] = useState<ComicItem | null>(null);
+  const [isBagOpen, setIsBagOpen] = useState(false);
+  const [activeFormatPreset, setActiveFormatPreset] = useState<EditionFormat | 'All'>('All');
+  const [activeSection, setActiveSection] = useState<string>('top');
+
+  const fetchCatalogue = useCallback(async (forceRefresh = false) => {
+    setLoadingCatalogue(true);
+    try {
+      const endpoint = forceRefresh ? '/api/catalogue?refresh=1' : '/api/catalogue';
+      const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = (await response.json()) as CatalogueApiResponse;
+      if (Array.isArray(data.items) && data.items.length > 0) {
+        setComics(data.items);
+        setCatalogueSource(data.source);
+        setCatalogueNotice(data.notice);
+        setLastSyncedAt(data.fetchedAt);
+      }
+    } catch {
+      setCatalogueSource('snapshot');
+      setCatalogueNotice(
+        'Unable to reach the local catalogue sync endpoint right now. Showing the verified Phantom, Mandrake & Popeye snapshot.'
+      );
+      setLastSyncedAt(new Date().toISOString());
+    } finally {
+      setLoadingCatalogue(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchCatalogue(false);
+
+    fetch('/api/config')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((cfg: { whatsappNumber?: string | null } | null) => {
+        if (cfg?.whatsappNumber && !window.localStorage.getItem(WHATSAPP_STORAGE_KEY)) {
+          setStoreWhatsApp(cfg.whatsappNumber);
+        }
+      })
+      .catch(() => {
+        // Ignore optional config failure
+      });
+  }, [fetchCatalogue]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(bagItems));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [bagItems]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(customer));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [customer]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(WHATSAPP_STORAGE_KEY, storeWhatsApp);
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [storeWhatsApp]);
+
+  const bagCount = useMemo(
+    () => bagItems.reduce((sum, item) => sum + item.quantity, 0),
+    [bagItems]
+  );
+
+  const spotlightComics = useMemo<ComicItem[]>(() => {
+    const phantom = comics.find((c) => c.franchise === 'phantom' && c.coverImage) ?? comics.find((c) => c.franchise === 'phantom');
+    const mandrake = comics.find((c) => c.franchise === 'mandrake' && c.coverImage) ?? comics.find((c) => c.franchise === 'mandrake');
+    const popeye = comics.find((c) => c.franchise === 'popeye' && c.coverImage) ?? comics.find((c) => c.franchise === 'popeye');
+    const picked = [phantom, mandrake, popeye].filter((item): item is ComicItem => Boolean(item));
+    return picked.length === 3 ? picked : comics.slice(0, 3);
+  }, [comics]);
+
+  const handleNavigate = (sectionId: string) => {
+    if (sectionId === 'box-sets') {
+      setActiveFormatPreset('Box Set');
+      setActiveSection('catalogue');
+      document.getElementById('catalogue')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    if (sectionId === 'catalogue') {
+      setActiveSection('catalogue');
+      document.getElementById('catalogue')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    if (sectionId === 'top') {
+      setActiveSection('top');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    setActiveSection(sectionId);
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleAddToBag = (comic: ComicItem, language: LanguageOption, quantity = 1) => {
+    setBagItems((prev) => {
+      const idx = prev.findIndex((i) => i.comicId === comic.id && i.language === language);
+      if (idx >= 0) {
+        const updated = [...prev];
+        updated[idx] = {
+          ...updated[idx],
+          quantity: Math.min(20, updated[idx].quantity + quantity),
+        };
+        return updated;
+      }
+      return [
+        ...prev,
+        {
+          comicId: comic.id,
+          title: comic.title,
+          franchiseLabel: comic.franchiseLabel,
+          language,
+          unitPrice: comic.price,
+          quantity,
+          sku: comic.sku,
+          coverImage: comic.coverImage,
+          accentHex: comic.accentHex,
+          issueNumber: comic.issueNumber,
+        },
+      ];
+    });
+  };
+
+  const handleUpdateQty = (comicId: string, language: string, delta: number) => {
+    setBagItems((prev) =>
+      prev
+        .map((item) => {
+          if (item.comicId === comicId && item.language === language) {
+            return { ...item, quantity: item.quantity + delta };
+          }
+          return item;
+        })
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  const handleRemoveItem = (comicId: string, language: string) => {
+    setBagItems((prev) =>
+      prev.filter((item) => !(item.comicId === comicId && item.language === language))
+    );
+  };
+
+  const handleImportCatalogue = (items: ComicItem[]) => {
+    setComics(items);
+    setCatalogueSource('imported');
+    setCatalogueNotice(null);
+    setLastSyncedAt(new Date().toISOString());
+    setActiveFormatPreset('All');
+  };
+
+  return (
+    <div className="min-h-screen bg-white text-[#111827] overflow-x-clip">
+      <Header
+        bagCount={bagCount}
+        onOpenBag={() => setIsBagOpen(true)}
+        onNavigate={handleNavigate}
+      />
+
+      <main>
+        <HeroSection
+          spotlightComics={spotlightComics}
+          source={catalogueSource}
+          loading={loadingCatalogue}
+          onSelectComic={setSelectedComic}
+          onBrowseCatalogue={() => {
+            setActiveFormatPreset('All');
+            handleNavigate('catalogue');
+          }}
+          onExploreWorlds={() => handleNavigate('worlds')}
+          onSyncLive={() => void fetchCatalogue(true)}
+        />
+
+        <CatalogueSection
+          comics={comics}
+          loading={loadingCatalogue}
+          source={catalogueSource}
+          notice={catalogueNotice}
+          lastSyncedAt={lastSyncedAt}
+          onSyncLive={() => void fetchCatalogue(true)}
+          onImportCatalogue={handleImportCatalogue}
+          onSelectComic={setSelectedComic}
+          onQuickAdd={(comic, language) => handleAddToBag(comic, language, 1)}
+          activeFormatPreset={activeFormatPreset}
+          onFormatChange={setActiveFormatPreset}
+        />
+
+        <WorldsExplorer
+          realms={WORLD_REALMS}
+          comics={comics}
+          onSelectComic={setSelectedComic}
+        />
+      </main>
+
+      <Footer storeWhatsApp={storeWhatsApp} onNavigate={handleNavigate} />
+
+      <MobileBottomNav
+        activeSection={activeSection}
+        bagCount={bagCount}
+        onNavigate={handleNavigate}
+        onOpenBag={() => setIsBagOpen(true)}
+      />
+
+      <ProductModal
+        comic={selectedComic}
+        storeWhatsApp={storeWhatsApp}
+        onClose={() => setSelectedComic(null)}
+        onAddToBag={handleAddToBag}
+      />
+
+      <CartDrawer
+        isOpen={isBagOpen}
+        items={bagItems}
+        customer={customer}
+        storeWhatsApp={storeWhatsApp}
+        onClose={() => setIsBagOpen(false)}
+        onUpdateQty={handleUpdateQty}
+        onRemoveItem={handleRemoveItem}
+        onCustomerChange={setCustomer}
+        onStoreWhatsAppChange={setStoreWhatsApp}
+        onClearBag={() => setBagItems([])}
+      />
+    </div>
+  );
+}
