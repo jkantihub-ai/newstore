@@ -22,7 +22,7 @@ export function ComicCover({ comic, className = '', priority = false }: ComicCov
           referrerPolicy="no-referrer"
           loading={priority ? 'eager' : 'lazy'}
           onError={() => setImgFailed(true)}
-          className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.08]"
         />
         <div className="pointer-events-none absolute inset-0 rounded-md ring-1 ring-inset ring-black/8" />
       </div>

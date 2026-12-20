@@ -66,9 +66,9 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => handleRealmChange(realm.id)}
-                  className={`min-h-[40px] rounded-lg px-4 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`min-h-[40px] rounded-lg px-4 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
                     isSelected
-                      ? 'bg-[#DC2626] text-white'
+                      ? 'bg-[#DC2626] text-white shadow-sm'
                       : 'text-[#52525B] hover:text-[#111827]'
                   }`}
                 >
@@ -79,15 +79,16 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
           </div>
         </ScrollReveal>
 
-        <div key={activeRealm.id} className="mt-8 grid items-stretch gap-6 lg:grid-cols-12 lg:gap-10 animate-fade-up">
+        <div key={activeRealm.id} className="mt-8 grid items-stretch gap-6 lg:grid-cols-12 lg:gap-10 animate-character-zoom-in">
           <div className="lg:col-span-5">
             <div className="group relative aspect-[4/3] lg:aspect-auto lg:h-full w-full overflow-hidden rounded-2xl bg-white p-2 shadow-sm border border-[#E4E4E7]">
               <div className="relative h-full w-full overflow-hidden rounded-xl">
                 <img
+                  key={`${activeRealm.id}-${activeScene.id}`}
                   src={activeRealm.coverImage}
                   alt={`${activeRealm.heroTitle} — ${activeRealm.name}`}
                   referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  className="animate-ken-burns h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 text-white">
@@ -123,7 +124,7 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
                         key={scene.id}
                         type="button"
                         onClick={() => setSelectedSceneIndex(idx)}
-                        className={`flex flex-col rounded-lg border p-3.5 text-left transition-colors cursor-pointer ${
+                        className={`flex flex-col rounded-lg border p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 cursor-pointer ${
                           isCurrent
                             ? 'border-[#111827] bg-white shadow-sm'
                             : 'border-[#E4E4E7] bg-white/70 hover:border-[#A1A1AA]'
@@ -140,7 +141,7 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
                   })}
                 </div>
 
-                <div key={activeScene.id} className="mt-4 border-t border-[#E4E4E7] pt-4 animate-fade-up">
+                <div key={activeScene.id} className="mt-4 border-t border-[#E4E4E7] pt-4 animate-character-zoom-in">
                   <p className="text-xs font-medium text-[#52525B]">{activeScene.setting}</p>
                   <p className="mt-1 text-sm leading-relaxed text-[#111827]">
                     {activeScene.caption}
@@ -148,9 +149,19 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#52525B]">
-                <span className="font-semibold text-[#111827]">Characters:</span>
-                <span>{activeRealm.keyCharacters.join(' · ')}</span>
+              <div className="mt-5">
+                <p className="text-xs font-semibold text-[#111827] mb-2">Characters:</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {activeRealm.keyCharacters.map((charName, cIdx) => (
+                    <span
+                      key={`${activeRealm.id}-${charName}`}
+                      style={{ animationDelay: `${cIdx * 65}ms` }}
+                      className="inline-flex items-center rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1 text-xs font-bold text-[#111827] shadow-xs animate-char-pop transition-transform duration-200 hover:scale-110 hover:border-[#DC2626] hover:text-[#DC2626]"
+                    >
+                      {charName}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -164,15 +175,17 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
                     key={comic.id}
                     type="button"
                     onClick={() => onSelectComic(comic)}
-                    className="group flex items-center gap-3 rounded-xl border border-[#E4E4E7] bg-white p-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-[#111827] hover:shadow-sm cursor-pointer"
+                    className="group flex items-center gap-3 rounded-xl border border-[#E4E4E7] bg-white p-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.03] hover:border-[#111827] hover:shadow-md cursor-pointer"
                   >
                     {comic.coverImage && (
-                      <img
-                        src={comic.coverImage}
-                        alt={comic.title}
-                        loading="lazy"
-                        className="h-14 w-10 shrink-0 rounded-md bg-[#FAFAFA] object-contain"
-                      />
+                      <div className="h-14 w-10 shrink-0 overflow-hidden rounded-md bg-[#FAFAFA]">
+                        <img
+                          src={comic.coverImage}
+                          alt={comic.title}
+                          loading="lazy"
+                          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-115"
+                        />
+                      </div>
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-[#111827] truncate group-hover:text-[#DC2626]">
@@ -182,7 +195,7 @@ export function WorldsExplorer({ realms, comics, onSelectComic }: WorldsExplorer
                         {formatINR(comic.price)}
                       </p>
                     </div>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#52525B] group-hover:text-[#DC2626]" aria-hidden="true" />
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#52525B] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#DC2626]" aria-hidden="true" />
                   </button>
                 ))}
               </div>

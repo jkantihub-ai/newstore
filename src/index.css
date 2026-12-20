@@ -439,6 +439,143 @@
   animation: logo-sheen 5s ease-in-out infinite;
 }
 
+/* Per-character unique zoom animations */
+@keyframes zoom-phantom {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.09) translate3d(0, -3px, 0); }
+}
+
+@keyframes zoom-mandrake {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.1) rotate(4deg); }
+}
+
+@keyframes zoom-flash {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  45% { transform: scale(1.12) translate3d(3px, -4px, 0); }
+  75% { transform: scale(1.04) translate3d(-1px, 0, 0); }
+}
+
+@keyframes zoom-kirby {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.14); }
+  65% { transform: scale(1.03); }
+  85% { transform: scale(1.09); }
+}
+
+@keyframes zoom-popeye {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(1.13) rotate(-5deg); }
+  60% { transform: scale(0.97) rotate(3deg); }
+  85% { transform: scale(1.06) rotate(-1deg); }
+}
+
+@keyframes zoom-simpsons {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.09) rotate(-4deg); }
+  55% { transform: scale(1.12) rotate(4deg); }
+  80% { transform: scale(1.02) rotate(-2deg); }
+}
+
+@keyframes zoom-shakti {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.11) translate3d(0, -4px, 0); }
+}
+
+@keyframes zoom-stories {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.08) rotate(-2.5deg); }
+}
+
+@keyframes zoom-merch {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  40% { transform: scale(1.11) translate3d(0, -3px, 0) rotate(2deg); }
+  70% { transform: scale(1.02) rotate(-1deg); }
+}
+
+.animate-zoom-phantom { animation: zoom-phantom 3.4s ease-in-out infinite; will-change: transform; }
+.animate-zoom-mandrake { animation: zoom-mandrake 3.6s ease-in-out infinite; will-change: transform; }
+.animate-zoom-flash { animation: zoom-flash 2.8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; will-change: transform; }
+.animate-zoom-kirby { animation: zoom-kirby 4s ease-in-out infinite; will-change: transform; }
+.animate-zoom-popeye { animation: zoom-popeye 3.1s ease-in-out infinite; will-change: transform; }
+.animate-zoom-simpsons { animation: zoom-simpsons 2.9s ease-in-out infinite; will-change: transform; }
+.animate-zoom-shakti { animation: zoom-shakti 2.7s ease-in-out infinite; will-change: transform; }
+.animate-zoom-stories { animation: zoom-stories 3.9s ease-in-out infinite; will-change: transform; }
+.animate-zoom-merch { animation: zoom-merch 3.3s ease-in-out infinite; will-change: transform; }
+
+/* Smooth ambient Ken Burns zoom for character world artwork */
+@keyframes ken-burns-zoom {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.1) translate3d(-1.5%, -1.5%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+.animate-ken-burns {
+  animation: ken-burns-zoom 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Punchy character zoom-in entrance for modal & realm switches */
+@keyframes character-zoom-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.58) rotate(-3deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-character-zoom-in {
+  animation: character-zoom-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+/* Staggered pop-zoom for individual character badges */
+@keyframes char-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.65) translate3d(0, 8px, 0);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08) translate3d(0, -1px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.animate-char-pop {
+  animation: char-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  will-change: transform, opacity;
+}
+
+/* Subtle per-letter zoom wave for LyfexDigital wordmark */
+@keyframes letter-zoom {
+  0%, 72%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  84% {
+    transform: scale(1.18) translate3d(0, -1.5px, 0);
+  }
+  92% {
+    transform: scale(0.97) translate3d(0, 0, 0);
+  }
+}
+
+.animate-letter-zoom {
+  display: inline-block;
+  animation: letter-zoom 4.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+  transform-origin: center bottom;
+}
+
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }

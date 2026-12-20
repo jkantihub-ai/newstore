@@ -329,22 +329,24 @@ export function CatalogueSection({
                       setFranchise(f.id);
                       resetPagination();
                     }}
-                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-all active:scale-95 cursor-pointer ${
+                    className={`group/tab inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-all duration-200 hover:scale-[1.03] active:scale-95 cursor-pointer ${
                       isActive
                         ? 'bg-[#DC2626] text-white shadow-sm'
                         : 'text-[#52525B] hover:bg-white hover:text-[#111827]'
                     }`}
                   >
-                    {f.id === 'all' && <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                    {f.id === 'phantom' && <Shield className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                    {f.id === 'mandrake' && <Wand2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                    {f.id === 'flash-gordon' && <Rocket className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                    {f.id === 'rip-kirby' && <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                    {f.id === 'popeye' && <Anchor className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                    {f.id === 'simpsons' && <Smile className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                    {f.id === 'shakti-imprints' && <Flame className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                    {f.id === 'illustrated-stories' && <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                    {f.id === 'merchandise' && <Shirt className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    <span className="inline-flex transition-transform duration-200 group-hover/tab:scale-125">
+                      {f.id === 'all' && <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                      {f.id === 'phantom' && <Shield className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                      {f.id === 'mandrake' && <Wand2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                      {f.id === 'flash-gordon' && <Rocket className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                      {f.id === 'rip-kirby' && <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                      {f.id === 'popeye' && <Anchor className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                      {f.id === 'simpsons' && <Smile className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                      {f.id === 'shakti-imprints' && <Flame className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                      {f.id === 'illustrated-stories' && <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                      {f.id === 'merchandise' && <Shirt className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    </span>
                     <span>{f.label}</span>
                     <span
                       className={`font-mono text-[11px] tabular-nums ${
@@ -567,7 +569,7 @@ export function CatalogueSection({
                         src={comic.coverImage}
                         alt={comic.title}
                         loading="lazy"
-                        className="h-full w-full object-contain bg-white"
+                        className="h-full w-full object-contain bg-white transition-transform duration-300 group-hover:scale-110"
                       />
                     ) : (
                       <div

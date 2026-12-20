@@ -128,9 +128,35 @@ export function LyfexLogo({
       </span>
 
       <span className="flex flex-col leading-none">
-        <span className={`font-display ${wordSize} tracking-tight whitespace-nowrap`} style={{ color: palette.text }}>
-          <strong className="font-extrabold">Lyfex</strong>
-          <span className="font-normal opacity-90">Digital</span>
+        <span
+          className={`font-display ${wordSize} tracking-tight whitespace-nowrap`}
+          style={{ color: palette.text }}
+          aria-label="LyfexDigital"
+        >
+          <strong className="font-extrabold">
+            {'Lyfex'.split('').map((ch, i) => (
+              <span
+                key={`l-${i}`}
+                aria-hidden="true"
+                className={animated ? 'animate-letter-zoom' : ''}
+                style={animated ? { animationDelay: `${i * 0.12}s` } : undefined}
+              >
+                {ch}
+              </span>
+            ))}
+          </strong>
+          <span className="font-normal opacity-90">
+            {'Digital'.split('').map((ch, i) => (
+              <span
+                key={`d-${i}`}
+                aria-hidden="true"
+                className={animated ? 'animate-letter-zoom' : ''}
+                style={animated ? { animationDelay: `${(i + 5) * 0.12}s` } : undefined}
+              >
+                {ch}
+              </span>
+            ))}
+          </span>
         </span>
         {showDomain && (
           <span className="mt-0.5 font-mono text-[10px] sm:text-[11px] font-medium tracking-tight text-[#52525B] whitespace-nowrap">

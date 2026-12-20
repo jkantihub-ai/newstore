@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CartDrawer } from './components/CartDrawer';
 import { CatalogueSection } from './components/CatalogueSection';
+import { CharacterZoomModal } from './components/CharacterZoomModal';
 import { Footer } from './components/Footer';
 import { FunBannerStrip } from './components/FunBannerStrip';
 import { Header } from './components/Header';
@@ -71,6 +72,7 @@ export default function App() {
   });
 
   const [selectedComic, setSelectedComic] = useState<ComicItem | null>(null);
+  const [zoomFranchise, setZoomFranchise] = useState<FranchiseId | null>(null);
   const [isBagOpen, setIsBagOpen] = useState(false);
   const [activeFormatPreset, setActiveFormatPreset] = useState<EditionFormat | 'All'>('All');
   const [activeFranchisePreset, setActiveFranchisePreset] = useState<FranchiseId | 'all'>('all');
@@ -279,6 +281,7 @@ export default function App() {
             setActiveFormatPreset('All');
             handleNavigate('catalogue');
           }}
+          onZoomHero={(hero) => setZoomFranchise(hero)}
         />
 
         <CatalogueSection
@@ -313,6 +316,19 @@ export default function App() {
         storeWhatsApp={storeWhatsApp}
         onClose={() => setSelectedComic(null)}
         onAddToBag={handleAddToBag}
+      />
+
+      <CharacterZoomModal
+        activeFranchise={zoomFranchise}
+        counts={heroCounts}
+        comics={comics}
+        onChangeFranchise={setZoomFranchise}
+        onClose={() => setZoomFranchise(null)}
+        onShopFranchise={(hero) => {
+          setActiveFranchisePreset(hero);
+          setActiveFormatPreset('All');
+          handleNavigate('catalogue');
+        }}
       />
 
       <CartDrawer
