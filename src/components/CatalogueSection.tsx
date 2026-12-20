@@ -18,8 +18,56 @@ interface CatalogueSectionProps {
   onFormatChange: (format: EditionFormat | 'All') => void;
 }
 
-type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'title-asc';
+type SortOption =
+  | 'catalogue'
+  | 'featured'
+  | 'issue-desc'
+  | 'price-asc'
+  | 'price-desc'
+  | 'title-asc';
 type ViewMode = 'grid' | 'list';
+
+const FRANCHISE_ORDER: Record<FranchiseId, number> = {
+  phantom: 0,
+  mandrake: 1,
+  popeye: 2,
+};
+
+const LANGUAGE_ORDER: Record<LanguageOption, number> = {
+  English: 0,
+  Hindi: 1,
+  Bengali: 2,
+};
+
+const TAG_ORDER: Record<string, number> = {
+  'Pre-Order': 0,
+  New: 1,
+  'Special Issue': 2,
+  'Best Seller': 3,
+  'First Reprint': 4,
+  Combo: 5,
+  'Last 50': 6,
+  'Few Left': 7,
+};
+
+function compareNaturalTitle(a: ComicItem, b: ComicItem): number {
+  const titleCmp = a.title.localeCompare(b.title, undefined, {
+    numeric: true,
+    sensitivity: 'base',
+  });
+  if (titleCmp !== 0) return titleCmp;
+  return (LANGUAGE_ORDER[a.languages[0]] ?? 9) - (LANGUAGE_ORDER[b.languages[0]] ?? 9);
+}
+
+function getNumericIssue(comic: ComicItem): number | null {
+  if (comic.issueNumber) {
+    const match = comic.issueNumber.match(/^#(\d+)$/);
+    if (match) return Number(match[1]);
+  }
+  const titleMatch = comic.title.match(/#(\d+)\b/);
+  if (titleMatch) return Number(titleMatch[1]);
+  return null;
+}
 
 const FRANCHISE_FILTERS: Array<{ id: FranchiseId | 'all'; label: string }> = [
   { id: 'all', label: 'All Titles' },
@@ -50,7 +98,7 @@ export function CatalogueSection({
   const [franchise, setFranchise] = useState<FranchiseId | 'all'>('all');
   const [language, setLanguage] = useState<LanguageOption | 'All'>('All');
   const [query, setQuery] = useState('');
-  const [sortBy, setSortBy] = useState<SortOption>('featured');
+  const [sortBy, setSortBy] = useState<SortOption>('catalogue');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
@@ -110,20 +158,51 @@ export function CatalogueSection({
       return true;
     });
 
+    if (sortBy === 'catalogue') {
+      return list;
+    }
     if (sortBy === 'price-asc') {
-      return [...list].sort((a, b) => a.price - b.price || a.title.localeCompare(b.title));
+      return [...list].sort((a, b) => a.price - b.price || compareNaturalTitle(a, b));
     }
     if (sortBy === 'price-desc') {
-      return [...list].sort((a, b) => b.price - a.price || a.title.localeCompare(b.title));
+      return [...list].sort((a, b) => b.price - a.price || compareNaturalTitle(a, b));
     }
     if (sortBy === 'title-asc') {
-      return [...list].sort((a, b) => a.title.localeCompare(b.title));
+      return [...list].sort(compareNaturalTitle);
     }
-    // Featured order: illustrated covers first, then featured/tagged, keeping natural catalogue order
+    if (sortBy === 'issue-desc') {
+      return [...list].sort((a, b) => {
+        const ai = getNumericIssue(a);
+        const bi = getNumericIssue(b);
+        if (ai !== null && bi !== null && ai !== bi) return bi - ai;
+        if (ai !== null && bi === null) return -1;
+        if (ai === null && bi !== null) return 1;
+        return (
+          FRANCHISE_ORDER[a.franchise] - FRANCHISE_ORDER[b.franchise] ||
+          compareNaturalTitle(a, b)
+        );
+      });
+    }
+    // Featured: spotlight items first, then tagged priority, franchise, language, numeric issue desc
     return [...list].sort((a, b) => {
-      const aScore = (a.coverImage ? 4 : 0) + (a.featured ? 2 : 0) + (a.highlightTag ? 1 : 0);
-      const bScore = (b.coverImage ? 4 : 0) + (b.featured ? 2 : 0) + (b.highlightTag ? 1 : 0);
-      return bScore - aScore;
+      const aFeat = a.featured ? 0 : 1;
+      const bFeat = b.featured ? 0 : 1;
+      if (aFeat !== bFeat) return aFeat - bFeat;
+
+      const aTag = a.highlightTag ? (TAG_ORDER[a.highlightTag] ?? 8) : 9;
+      const bTag = b.highlightTag ? (TAG_ORDER[b.highlightTag] ?? 8) : 9;
+      if (aTag !== bTag) return aTag - bTag;
+
+      const fCmp = FRANCHISE_ORDER[a.franchise] - FRANCHISE_ORDER[b.franchise];
+      if (fCmp !== 0) return fCmp;
+
+      const lCmp = (LANGUAGE_ORDER[a.languages[0]] ?? 9) - (LANGUAGE_ORDER[b.languages[0]] ?? 9);
+      if (lCmp !== 0) return lCmp;
+
+      const ai = getNumericIssue(a);
+      const bi = getNumericIssue(b);
+      if (ai !== null && bi !== null && ai !== bi) return bi - ai;
+      return compareNaturalTitle(a, b);
     });
   }, [comics, franchise, activeFormatPreset, language, query, sortBy]);
 
@@ -140,7 +219,7 @@ export function CatalogueSection({
     onFormatChange('All');
     setLanguage('All');
     setQuery('');
-    setSortBy('featured');
+    setSortBy('catalogue');
     resetPagination();
   };
 
@@ -332,7 +411,9 @@ export function CatalogueSection({
                 }}
                 className="min-h-[36px] rounded-lg border border-[#D4D4D8] bg-white px-2.5 py-1 text-xs font-semibold text-[#111827] focus:border-[#111827] focus:outline-none cursor-pointer"
               >
-                <option value="featured">Sort: Featured</option>
+                <option value="catalogue">Sort: Catalogue Order</option>
+                <option value="featured">Featured First</option>
+                <option value="issue-desc">Issue #: High to Low</option>
                 <option value="price-asc">Price: Low to High</option>
                 <option value="price-desc">Price: High to Low</option>
                 <option value="title-asc">Title: A–Z</option>

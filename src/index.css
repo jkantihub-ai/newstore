@@ -43,6 +43,41 @@
   background: linear-gradient(180deg, #FAFAFA 0%, #FFFFFF 100%);
 }
 
+.xmas-clean-hero {
+  background: linear-gradient(180deg, #F4FBF6 0%, #FFFFFF 100%);
+}
+
+.festive-dual-hero {
+  background:
+    radial-gradient(circle at 8% 12%, rgba(22, 101, 52, 0.06) 0%, transparent 42%),
+    radial-gradient(circle at 92% 10%, rgba(220, 38, 38, 0.06) 0%, transparent 42%),
+    linear-gradient(180deg, #FAFAFA 0%, #FFFFFF 100%);
+}
+
+@keyframes snowfall-drift {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  88% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(18px, 420px, 0) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+.holiday-flake {
+  animation-name: snowfall-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }

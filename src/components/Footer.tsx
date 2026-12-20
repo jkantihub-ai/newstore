@@ -138,7 +138,7 @@ export function Footer({ storeWhatsApp, onNavigate }: FooterProps) {
 
           <div className="mt-10 flex flex-col gap-2 border-t border-[#E4E4E7] pt-6 text-xs text-[#52525B] sm:flex-row sm:items-center sm:justify-between">
             <p>© 2027 Lyfex Comics · Official Flagship Store</p>
-            <p>Happy New Year 2027 · Licensed Phantom, Mandrake &amp; Popeye editions.</p>
+            <p>Merry Christmas &amp; Happy New Year 2027 · Licensed Phantom, Mandrake &amp; Popeye editions.</p>
           </div>
         </div>
       </footer>
